@@ -172,6 +172,10 @@ dan tandai entri lama sebagai "digantikan oleh D-xxx".
   3. `infra/scripts/new-tenant.sh` menyiapkan folder konfigurasi tenant (menyalin `example-sd` jika baru), memastikan PostgreSQL `healthy` dan database target tersedia, lalu menjalankan migration (`typeorm/cli.js`) serta seed admin awal (`seed-admin.js`) lewat container `api`.
 - **Alasan**: Menghindari perbedaan environment antara dev dan VPS produksi, menjaga image tetap kecil tanpa devDependencies/secret, dan mempermudah provisioning sekolah baru secara berulang.
 
+## D-023 (2026-12-09): Nama proyek dan paket monorepo menjadi `widyakala`
+- **Keputusan**: Mengubah nama proyek/monorepo dari `school-app` menjadi **`widyakala`** (`@widyakala/api`, `@widyakala/web`, Docker Compose `name: widyakala`, image `widyakala-api` / `widyakala-web`).
+- **Alasan**: Menghindari bentrok nama dengan aplikasi sekolah yang sudah beredar di web dan memberi identitas merek yang khas untuk sistem pendidikan Indonesia.
+
 ## Keputusan tertunda
 - Kebijakan retensi backup.
 - Kurikulum SD dan komponen nilai raport (pemilik belum punya contoh raport).

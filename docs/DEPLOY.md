@@ -11,8 +11,8 @@ Panduan ringkas untuk men-deploy satu instalasi sekolah ke VPS Ubuntu menggunaka
 ## 2. Siapkan Kode dan Konfigurasi
 1. Clone repository pada tag rilis yang ditentukan:
    ```bash
-   git clone <url-repo> school-app
-   cd school-app
+   git clone <url-repo> widyakala
+   cd widyakala
    ```
 2. Salin `.env.example` menjadi `.env` (jangan pernah commit `.env`):
    ```bash

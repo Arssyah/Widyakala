@@ -15,7 +15,7 @@ Panduan untuk memindahkan instalasi satu sekolah (database PostgreSQL, folder ko
    Catat file `.sql.gz` terbaru di `./backups/`.
 4. Arsipkan data volume `archive_data` (jika sudah terisi file surat/arsip):
    ```bash
-   docker run --rm -v school-app_archive_data:/source:ro -v "$PWD/backups:/backup" alpine tar czf /backup/archive_data.tar.gz -C /source .
+   docker run --rm -v widyakala_archive_data:/source:ro -v "$PWD/backups:/backup" alpine tar czf /backup/archive_data.tar.gz -C /source .
    ```
 5. Salin dengan aman (`scp`/`rsync` terenkripsi) ke server sekolah:
    - File `.sql.gz` hasil backup database.
@@ -37,8 +37,8 @@ Panduan untuk memindahkan instalasi satu sekolah (database PostgreSQL, folder ko
    ```
 5. Pulihkan volume arsip:
    ```bash
-   docker volume create school-app_archive_data
-   docker run --rm -v school-app_archive_data:/target -v "$PWD/backups:/backup:ro" alpine tar xzf /backup/archive_data.tar.gz -C /target
+   docker volume create widyakala_archive_data
+   docker run --rm -v widyakala_archive_data:/target -v "$PWD/backups:/backup:ro" alpine tar xzf /backup/archive_data.tar.gz -C /target
    ```
 6. Nyalakan seluruh stack produksi:
    ```bash

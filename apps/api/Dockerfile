@@ -7,12 +7,12 @@ WORKDIR /app
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
 COPY apps/api/package.json ./apps/api/
 
-RUN pnpm install --frozen-lockfile --filter @school-app/api...
+RUN pnpm install --frozen-lockfile --filter @widyakala/api...
 
 COPY apps/api ./apps/api
 
-RUN pnpm --filter @school-app/api build && \
-    pnpm --filter @school-app/api deploy --prod /prod/api
+RUN pnpm --filter @widyakala/api build && \
+    pnpm --filter @widyakala/api deploy --prod /prod/api
 
 FROM node:24-slim AS runner
 

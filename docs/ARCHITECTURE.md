@@ -55,7 +55,7 @@ Satu instalasi seperti ini dijalankan per sekolah (pola "satu instalasi per seko
 ## 4. Struktur folder
 
 ```
-school-app/
+widyakala/
 ├── AGENTS.md
 ├── CHANGELOG.md
 ├── docs/

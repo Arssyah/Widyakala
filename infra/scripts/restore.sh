@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Pulihkan database dari file backup. Jalankan dari root repo:
-#   ./infra/scripts/restore.sh backups/school_app_YYYYMMDD_HHMMSS.sql.gz
+#   ./infra/scripts/restore.sh backups/widyakala_YYYYMMDD_HHMMSS.sql.gz
 # Gunakan pada database KOSONG (atau yang boleh ditimpa).
 set -euo pipefail
 

@@ -1,8 +1,8 @@
 # TODO
 
 ## Migrasi ke Antigravity (lakukan dulu)
-- [x] Salin folder `school-app` ke laptop, jalankan `git init`, buat commit pertama
-- [x] Pasang Antigravity, login, buka folder `school-app`
+- [x] Salin folder `widyakala` ke laptop, jalankan `git init`, buat commit pertama
+- [x] Pasang Antigravity, login, buka folder `widyakala`
 - [x] Uji: minta agent meringkas aturan proyek dari `AGENTS.md` (pastikan terbaca)
 - [x] Jangan aktifkan mode yang menjalankan semua perintah tanpa izin (YOLO); biarkan agent meminta izin
 - [x] Kirim prompt awal (lihat percakapan migrasi), lalu mulai langkah pertama tahap 0
