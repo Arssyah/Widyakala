@@ -1,0 +1,23 @@
+# Dasar: layanan yang sama untuk dev dan produksi.
+# Jalankan dari root repo:
+#   docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.dev.yml up -d
+name: school-app
+
+services:
+  db:
+    image: postgres:${POSTGRES_VERSION}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db_data:

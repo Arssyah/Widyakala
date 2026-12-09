@@ -1,0 +1,21 @@
+{
+  "name": "school-app",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "api:dev": "corepack pnpm --filter @school-app/api start:dev",
+    "api:build": "corepack pnpm --filter @school-app/api build",
+    "api:migration:run": "corepack pnpm --filter @school-app/api migration:run",
+    "api:migration:revert": "corepack pnpm --filter @school-app/api migration:revert",
+    "api:migration:show": "corepack pnpm --filter @school-app/api migration:show",
+    "api:seed:access": "corepack pnpm --filter @school-app/api seed:access",
+    "api:seed:admin": "corepack pnpm --filter @school-app/api seed:admin",
+    "web:dev": "corepack pnpm --filter @school-app/web dev",
+    "web:build": "corepack pnpm --filter @school-app/web build",
+    "web:preview": "corepack pnpm --filter @school-app/web preview",
+    "web:typecheck": "corepack pnpm --filter @school-app/web typecheck"
+  }
+}

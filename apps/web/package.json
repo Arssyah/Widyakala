@@ -1,0 +1,24 @@
+{
+  "name": "@school-app/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "preview": "nuxt preview",
+    "typecheck": "nuxt typecheck",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "dotenv": "18.0.10",
+    "nuxt": "4.7.1",
+    "tailwindcss": "4.3.5",
+    "vue": "3.5.47"
+  },
+  "devDependencies": {
+    "typescript": "6.0.2",
+    "vue-tsc": "3.4.1"
+  }
+}

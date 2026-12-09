@@ -1,0 +1,14 @@
+.git
+.gitignore
+node_modules
+**/node_modules
+apps/api/dist
+apps/web/.nuxt
+apps/web/.output
+backups
+data
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store

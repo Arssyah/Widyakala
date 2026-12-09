@@ -1,0 +1,57 @@
+import path from 'node:path';
+import { registerAs } from '@nestjs/config';
+import type { DataSourceOptions } from 'typeorm';
+import { AppItem } from '../modules/access/entities/app.entity.js';
+import { RoleAppAccess } from '../modules/access/entities/role-app-access.entity.js';
+import { Role } from '../modules/access/entities/role.entity.js';
+import { UserAppAccess } from '../modules/access/entities/user-app-access.entity.js';
+import { UserRole } from '../modules/access/entities/user-role.entity.js';
+import { AuditLog } from '../modules/audit/entities/audit-log.entity.js';
+import { AuthSession } from '../modules/auth/entities/auth-session.entity.js';
+import { User } from '../modules/users/entities/user.entity.js';
+import { loadRootEnv, requireEnv } from './env.js';
+
+function toPosixGlob(filePath: string): string {
+  return filePath.replace(/\\/g, '/');
+}
+
+/**
+ * Build PostgreSQL connection options for both NestJS and TypeORM 1.0 CLI.
+ * `synchronize` stays false so schema changes only happen via migrations.
+ */
+export function buildDatabaseOptions(): DataSourceOptions {
+  loadRootEnv();
+
+  const portRaw = process.env.DB_PORT?.trim() || '5432';
+  const port = Number.parseInt(portRaw, 10);
+  if (Number.isNaN(port) || port <= 0) {
+    throw new Error(`Invalid DB_PORT value: ${portRaw}`);
+  }
+
+  return {
+    type: 'postgres',
+    host: process.env.DB_HOST?.trim() || '127.0.0.1',
+    port,
+    username: requireEnv('DB_USER'),
+    password: requireEnv('DB_PASSWORD'),
+    database: requireEnv('DB_NAME'),
+    entities: [
+      User,
+      AuthSession,
+      AuditLog,
+      Role,
+      UserRole,
+      AppItem,
+      RoleAppAccess,
+      UserAppAccess,
+    ],
+    migrations: [
+      toPosixGlob(path.resolve(import.meta.dirname, '../database/migrations/*.js')),
+    ],
+    migrationsTableName: 'typeorm_migrations',
+    synchronize: false,
+    logging: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
+  };
+}
+
+export default registerAs('database', (): DataSourceOptions => buildDatabaseOptions());

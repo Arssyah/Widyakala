@@ -1,0 +1,81 @@
+# Produksi (Hostinger / VPS sekolah): melengkapi compose.yml dengan api, web, dan Caddy HTTPS.
+# Jalankan dari root repo:
+#   docker compose --env-file .env -f infra/docker/compose.yml -f infra/docker/compose.prod.yml up -d --build
+services:
+  api:
+    image: school-app-api:${IMAGE_TAG:-latest}
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      API_PORT: 3001
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      TENANT_CODE: ${TENANT_CODE:-example-sd}
+      TENANT_DIR: /app/infra/tenants/${TENANT_CODE:-example-sd}
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://${SCHOOL_DOMAIN:-localhost}}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
+      JWT_ACCESS_TTL_SECONDS: ${JWT_ACCESS_TTL_SECONDS:-900}
+      REFRESH_TTL_DAYS: ${REFRESH_TTL_DAYS:-7}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      AUTH_MAX_FAILED_ATTEMPTS: ${AUTH_MAX_FAILED_ATTEMPTS:-5}
+      AUTH_LOCK_MINUTES: ${AUTH_LOCK_MINUTES:-15}
+      SEED_ADMIN_LOGIN_ID: ${SEED_ADMIN_LOGIN_ID:-admin}
+      SEED_ADMIN_FULL_NAME: ${SEED_ADMIN_FULL_NAME:-Administrator Sekolah}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD}
+    volumes:
+      - ../tenants:/app/infra/tenants:ro
+      - archive_data:/app/data/archives
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  web:
+    image: school-app-web:${IMAGE_TAG:-latest}
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      NITRO_HOST: 0.0.0.0
+      NITRO_PORT: 3000
+      NUXT_API_BASE_URL: http://api:3001
+      NUXT_PUBLIC_SCHOOL_NAME: ${NUXT_PUBLIC_SCHOOL_NAME:-Portal Sekolah}
+      NUXT_PUBLIC_PRIMARY_COLOR: ${NUXT_PUBLIC_PRIMARY_COLOR:-#1d4ed8}
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_started
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SCHOOL_DOMAIN: ${SCHOOL_DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  archive_data:
+  caddy_data:
+  caddy_config:

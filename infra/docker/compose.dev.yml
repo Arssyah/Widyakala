@@ -1,0 +1,6 @@
+# Tambahan untuk development: buka port database hanya ke localhost,
+# supaya NestJS dan Nuxt yang berjalan langsung di laptop bisa terhubung.
+services:
+  db:
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"

@@ -1,0 +1,15 @@
+{
+  "code": "example-sd",
+  "name": "SD Contoh",
+  "levelCode": "SD",
+  "domain": "localhost",
+  "primaryColor": "#1d4ed8",
+  "logoFile": "logo.svg",
+  "enabledApps": [
+    "admin-users"
+  ],
+  "reportCard": {
+    "academicTermSystem": "semester",
+    "showRanking": true
+  }
+}
