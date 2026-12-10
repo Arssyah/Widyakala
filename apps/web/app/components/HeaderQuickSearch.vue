@@ -152,6 +152,30 @@ const ALL_MENU_ITEMS: SearchMenuItem[] = [
     roles: ['admin', 'staff', 'kepala_sekolah'],
   },
   {
+    id: 'lib-books',
+    label: 'Katalog Buku Perpustakaan',
+    group: 'Perpustakaan',
+    to: '/library?tab=books',
+    keywords: 'perpustakaan buku katalog lama baru literasi',
+    roles: ['admin', 'pustakawan', 'staff', 'guru', 'wali_kelas'],
+  },
+  {
+    id: 'lib-loans',
+    label: 'Peminjaman Buku',
+    group: 'Perpustakaan',
+    to: '/library?tab=loans',
+    keywords: 'pinjam buku pengembalian peminjaman perpustakaan',
+    roles: ['admin', 'pustakawan', 'staff'],
+  },
+  {
+    id: 'lib-reading',
+    label: 'Catatan Bacaan Murid',
+    group: 'Perpustakaan',
+    to: '/library?tab=reading',
+    keywords: 'bacaan murid literasi catatan baca perpustakaan',
+    roles: ['admin', 'pustakawan', 'guru', 'wali_kelas', 'staff'],
+  },
+  {
     id: 'admin-overview',
     label: 'Ringkasan Panel Admin',
     group: 'Panel Admin',
@@ -281,7 +305,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <search ref="wrapperRef" class="relative w-full max-w-md">
+  <search ref="wrapperRef" class="relative min-w-0 flex-1 max-w-xs md:max-w-sm lg:max-w-md">
     <label for="header-quick-search" class="visually-hidden">
       Cari menu atau submenu aplikasi
     </label>
@@ -305,14 +329,14 @@ onBeforeUnmount(() => {
         v-model="query"
         type="search"
         autocomplete="off"
-        placeholder="Cari menu atau submenu... (Ctrl+K)"
-        class="ui-input min-h-9 pr-14 pl-9 text-xs"
+        placeholder="Cari menu atau submenu..."
+        class="ui-input min-h-9 pr-3 pl-9 text-xs lg:pr-14"
         @focus="open = true"
         @keydown="handleKeydown"
       />
       <kbd
         aria-hidden="true"
-        class="pointer-events-none absolute right-2.5 hidden rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 sm:inline-block"
+        class="ui-kbd-hint pointer-events-none absolute right-2.5 hidden rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 lg:inline-block"
       >
         Ctrl K
       </kbd>
@@ -327,7 +351,7 @@ onBeforeUnmount(() => {
           v-for="(item, idx) in results"
           :key="item.id"
           type="button"
-          class="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-xs transition"
+          class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-xs transition"
           :class="
             idx === activeIndex
               ? 'bg-slate-900 text-white'

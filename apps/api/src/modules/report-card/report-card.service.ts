@@ -16,6 +16,8 @@ import { UserRole } from '../access/entities/user-role.entity.js';
 import { AttendanceRecord } from '../attendance/entities/attendance-record.entity.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { AuthenticatedUser } from '../auth/auth.types.js';
+import { BookLoan } from '../library/entities/book-loan.entity.js';
+import { ReadingLog } from '../library/entities/reading-log.entity.js';
 import type {
   FinalizeClassReportsDto,
   SaveHomeroomNoteDto,
@@ -40,6 +42,7 @@ export interface ClassReportSummaryRow {
   totalScore: number;
   averageScore: number;
   alpaCount: number;
+  libraryActivityCount: number;
   classRank: number;
   classTotal: number;
   gradeRank: number;
@@ -71,6 +74,10 @@ export class ReportCardService {
     private readonly semesterRepo: Repository<Semester>,
     @InjectRepository(AttendanceRecord)
     private readonly attendanceRepo: Repository<AttendanceRecord>,
+    @InjectRepository(BookLoan)
+    private readonly bookLoanRepo: Repository<BookLoan>,
+    @InjectRepository(ReadingLog)
+    private readonly readingLogRepo: Repository<ReadingLog>,
     @InjectRepository(StudentGuardian)
     private readonly studentGuardianRepo: Repository<StudentGuardian>,
     @InjectRepository(UserRole)
@@ -126,34 +133,71 @@ export class ReportCardService {
     const studentIds = rosters.map((r) => r.studentId);
     const classSubjectIds = allClassSubjects.map((cs) => cs.id);
 
-    const [grades, attendanceRows, reportCards] = await Promise.all([
-      studentIds.length > 0 && classSubjectIds.length > 0
-        ? this.gradeRepo.find({
-            where: {
-              semesterId,
-              period,
-              studentId: In(studentIds),
-              classSubjectId: In(classSubjectIds),
-            },
-          })
-        : [],
-      studentIds.length > 0
-        ? this.attendanceRepo.find({
-            where: {
-              studentId: In(studentIds),
-              date: Between(
-                semester.academicYear.startsOn,
-                semester.academicYear.endsOn,
-              ),
-            },
-          })
-        : [],
-      studentIds.length > 0
-        ? this.reportCardRepo.find({
-            where: { semesterId, period, studentId: In(studentIds) },
-          })
-        : [],
-    ]);
+    const [grades, attendanceRows, reportCards, loanRows, readingRows] =
+      await Promise.all([
+        studentIds.length > 0 && classSubjectIds.length > 0
+          ? this.gradeRepo.find({
+              where: {
+                semesterId,
+                period,
+                studentId: In(studentIds),
+                classSubjectId: In(classSubjectIds),
+              },
+            })
+          : [],
+        studentIds.length > 0
+          ? this.attendanceRepo.find({
+              where: {
+                studentId: In(studentIds),
+                date: Between(
+                  semester.academicYear.startsOn,
+                  semester.academicYear.endsOn,
+                ),
+              },
+            })
+          : [],
+        studentIds.length > 0
+          ? this.reportCardRepo.find({
+              where: { semesterId, period, studentId: In(studentIds) },
+            })
+          : [],
+        studentIds.length > 0
+          ? this.bookLoanRepo.find({
+              where: {
+                borrowerUserId: In(studentIds),
+                borrowedOn: Between(
+                  semester.academicYear.startsOn,
+                  semester.academicYear.endsOn,
+                ),
+              },
+            })
+          : [],
+        studentIds.length > 0
+          ? this.readingLogRepo.find({
+              where: {
+                studentId: In(studentIds),
+                readOn: Between(
+                  semester.academicYear.startsOn,
+                  semester.academicYear.endsOn,
+                ),
+              },
+            })
+          : [],
+      ]);
+
+    const libraryActivityByStudent = new Map<string, number>();
+    for (const loan of loanRows) {
+      libraryActivityByStudent.set(
+        loan.borrowerUserId,
+        (libraryActivityByStudent.get(loan.borrowerUserId) ?? 0) + 1,
+      );
+    }
+    for (const log of readingRows) {
+      libraryActivityByStudent.set(
+        log.studentId,
+        (libraryActivityByStudent.get(log.studentId) ?? 0) + 1,
+      );
+    }
 
     const attendanceByStudent = new Map<
       string,
@@ -187,6 +231,7 @@ export class ReportCardService {
         classId: r.classId,
         totalScore,
         alpaCount,
+        libraryActivityCount: libraryActivityByStudent.get(r.studentId) ?? 0,
       };
     });
 
@@ -207,6 +252,7 @@ export class ReportCardService {
         .sort((a, b) => a.subject.code.localeCompare(b.subject.code)),
       gradesByStudent,
       attendanceByStudent,
+      libraryActivityByStudent,
       rankings,
       kkmBySubject,
       reportByStudent,
@@ -239,6 +285,7 @@ export class ReportCardService {
         totalScore,
         averageScore,
         alpaCount: scope.attendanceByStudent.get(r.studentId)?.alpa ?? 0,
+        libraryActivityCount: scope.libraryActivityByStudent.get(r.studentId) ?? 0,
         classRank: rank.classRank,
         classTotal: rank.classTotal,
         gradeRank: rank.gradeRank,

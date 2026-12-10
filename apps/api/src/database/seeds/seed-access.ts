@@ -66,6 +66,7 @@ export async function seedAccessBaseline(dataSource: DataSource): Promise<void> 
     'attendance',
     'report-card',
     'inventory',
+    'library',
   ]) {
     if (!enabledSet.has(appCode)) {
       continue;

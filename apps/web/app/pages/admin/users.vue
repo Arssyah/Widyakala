@@ -10,7 +10,7 @@ definePageMeta({ layout: 'admin' });
 useHead({ title: 'Manajemen Pengguna & Akses' });
 
 const { tenant } = useTenant();
-const { user: currentUser } = useAuth();
+const { user: currentUser, fetchMe } = useAuth();
 const toast = useToast();
 
 const route = useRoute();
@@ -38,6 +38,7 @@ const loadError = ref('');
 const actionError = ref('');
 
 const showCreateModal = ref(false);
+const editingUser = ref<UserSummary | null>(null);
 const editingAccessUser = ref<UserSummary | null>(null);
 const deletingUser = ref<UserSummary | null>(null);
 const tempBanner = ref<{
@@ -205,6 +206,18 @@ const pageHeading = computed(() => {
   };
 });
 
+async function handleUserUpdated(updated: UserSummary): Promise<void> {
+  editingUser.value = null;
+  if (updated.id === currentUser.value?.id) {
+    await fetchMe();
+  }
+  toast.success(
+    'Pengguna diperbarui',
+    `Data akun ${updated.fullName} (${updated.loginId}) berhasil disimpan.`,
+  );
+  await loadData();
+}
+
 async function handleUserDeleted(deleted: UserSummary): Promise<void> {
   deletingUser.value = null;
   toast.success(
@@ -364,6 +377,27 @@ async function handleUserDeleted(deleted: UserSummary): Promise<void> {
               </td>
               <td class="whitespace-nowrap px-4 py-3.5 text-right">
                 <div class="inline-flex items-center justify-end gap-1.5">
+                  <TableIconButton
+                    tooltip="Edit Pengguna"
+                    :aria-label="`Edit data akun ${u.fullName}`"
+                    variant="neutral"
+                    @click="editingUser = u"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
+                  </TableIconButton>
+
                   <TableIconButton
                     tooltip="Peran & Akses"
                     :aria-label="`Atur peran dan akses untuk ${u.fullName}`"
@@ -531,6 +565,13 @@ async function handleUserDeleted(deleted: UserSummary): Promise<void> {
       :roles="roles"
       @close="showCreateModal = false"
       @created="handleUserCreated"
+    />
+
+    <AdminEditUserModal
+      v-if="editingUser"
+      :user="editingUser"
+      @close="editingUser = null"
+      @updated="handleUserUpdated"
     />
 
     <AdminUserAccessModal

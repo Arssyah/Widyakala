@@ -131,7 +131,8 @@ onBeforeUnmount(() => {
     <div
       role="region"
       aria-label="Notifikasi"
-      class="pointer-events-none fixed top-4 right-4 z-50 flex w-[min(23.5rem,calc(100vw-2rem))] flex-col gap-3"
+      class="pointer-events-none fixed z-50 flex w-[min(23.5rem,calc(100vw-2rem))] flex-col gap-3"
+      style="top: max(1rem, env(safe-area-inset-top, 0px)); right: max(1rem, env(safe-area-inset-right, 0px))"
     >
       <TransitionGroup name="ui-toast">
         <article

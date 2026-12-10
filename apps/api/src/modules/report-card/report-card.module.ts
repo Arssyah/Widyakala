@@ -11,6 +11,8 @@ import { UserRole } from '../access/entities/user-role.entity.js';
 import { AttendanceRecord } from '../attendance/entities/attendance-record.entity.js';
 import { AuditModule } from '../audit/audit.module.js';
 import { AuthModule } from '../auth/auth.module.js';
+import { BookLoan } from '../library/entities/book-loan.entity.js';
+import { ReadingLog } from '../library/entities/reading-log.entity.js';
 import { GradeEntry } from './entities/grade-entry.entity.js';
 import { GradingPeriod } from './entities/grading-period.entity.js';
 import { ReportCard } from './entities/report-card.entity.js';
@@ -37,6 +39,8 @@ import { ReportCardService } from './report-card.service.js';
       StudentGuardian,
       UserRole,
       AttendanceRecord,
+      BookLoan,
+      ReadingLog,
     ]),
   ],
   controllers: [ReportCardController],

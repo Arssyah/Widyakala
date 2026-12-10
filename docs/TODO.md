@@ -37,6 +37,9 @@
 ## Tahap 3: Inventaris & Sewa Ruangan
 - [x] Inventaris (`inventory.rooms`, `items`, `procurement_requests`, `room_rentals`), API `/inventory`, dan halaman `/inventory` (stok barang + indikator stok menipis, ruangan, pengajuan kebutuhan barang baru, sewa ruangan event anti-bentrok)
 
+## Tahap 4: Perpustakaan
+- [x] Perpustakaan (`library.books`, `book_loans`, `reading_logs`), API `/library`, integrasi aktivitas perpustakaan sebagai pemisah peringkat raport #2 (`totalScore` → `alpaCount` → `libraryActivityCount`), dan halaman `/library` (katalog buku lama/baru, peminjaman & pengembalian stok otomatis, catatan bacaan murid)
+
 ## Berikutnya
 - [ ] Alur persetujuan Kepala Sekolah & riwayat log data terkait untuk penghapusan akun di produksi (`D-030`)
-- Tahap 4: Perpustakaan (`library`). Tahap 5: Persuratan & Arsip (`correspondence`). Tahap 6: Profil Sekolah / PPDB. Lihat `SPEC.md`.
+- Tahap 5: Persuratan & Arsip (`correspondence`). Tahap 6: Profil Sekolah / PPDB. Lihat `SPEC.md`.

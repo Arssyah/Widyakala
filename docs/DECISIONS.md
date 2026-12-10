@@ -238,6 +238,16 @@ dan tandai entri lama sebagai "digantikan oleh D-xxx".
   3. Setelah login / ganti password, akun admin murni diarahkan otomatis ke `/admin`, sedangkan akun operasional (termasuk admin yang merangkap peran lain) diarahkan ke `/`. Rute `/admin/**` dijaga di middleware frontend (`auth.global.ts`) di samping guard backend `@RequireRoles('admin')`.
 - **Alasan**: Memisahkan fokus kerja administrasi sistem dari operasional harian sekolah tanpa memecah container web, domain, atau mekanisme satu login.
 
+## D-032 (2026-12-10): Sembunyikan modul yang tidak diperuntukkan bagi peran di Portal Pengguna
+- **Keputusan (pemilik proyek)**: Portal Pengguna (`/`) hanya menampilkan kartu modul yang aktif pada konfigurasi sekolah (`isEnabled`) dan memang diizinkan bagi peran/pengguna tersebut (`isAllowed`). Modul di luar hak akses pengguna disembunyikan seluruhnya.
+- **Alasan**: Membuat tampilan portal lebih ringkas, fokus, dan tidak membingungkan pengguna dengan kartu modul yang terkunci.
+
+## D-033 (2026-12-10): Skema Perpustakaan dan integrasi pemisah peringkat raport (Tahap 4)
+- **Keputusan**: Menambah schema PostgreSQL `library` dengan 3 tabel (`books`, `book_loans`, `reading_logs`) lewat migration `CreateLibrarySchema1765358400000`.
+  1. Katalog membedakan buku `lama` dan `baru`, serta melacak `total_copies` dan `available_copies` secara transaksional saat pinjam/kembali.
+  2. Aktivitas perpustakaan murid (jumlah peminjaman + catatan bacaan pada tahun ajaran terkait) diintegrasikan sebagai pemisah peringkat raport tingkat kedua setelah jumlah `alpa` (`totalScore` DESC → `alpaCount` ASC → `libraryActivityCount` DESC).
+- **Alasan**: Memenuhi kebutuhan modul perpustakaan (`SPEC.md` 5.4) sekaligus mengaktifkan aturan pemisah peringkat raport berbasis literasi (`SPEC.md` 5.3).
+
 ## Keputusan tertunda
 - Kebijakan retensi backup.
 - Kurikulum SD dan komponen nilai raport (pemilik belum punya contoh raport).

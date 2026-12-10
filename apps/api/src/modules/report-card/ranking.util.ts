@@ -3,6 +3,7 @@ export interface RankCandidate {
   classId: string;
   totalScore: number;
   alpaCount: number;
+  libraryActivityCount?: number;
 }
 
 export interface ComputedRank {
@@ -16,7 +17,10 @@ function compareCandidates(a: RankCandidate, b: RankCandidate): number {
   if (b.totalScore !== a.totalScore) {
     return b.totalScore - a.totalScore;
   }
-  return a.alpaCount - b.alpaCount;
+  if (a.alpaCount !== b.alpaCount) {
+    return a.alpaCount - b.alpaCount;
+  }
+  return (b.libraryActivityCount ?? 0) - (a.libraryActivityCount ?? 0);
 }
 
 function assignCompetitionRanks(items: RankCandidate[]): Map<string, number> {
@@ -32,7 +36,8 @@ function assignCompetitionRanks(items: RankCandidate[]): Map<string, number> {
     const prev = sorted[i - 1]!;
     const isTie =
       current.totalScore === prev.totalScore &&
-      current.alpaCount === prev.alpaCount;
+      current.alpaCount === prev.alpaCount &&
+      (current.libraryActivityCount ?? 0) === (prev.libraryActivityCount ?? 0);
     const rank = isTie ? rankByStudent.get(prev.studentId)! : i + 1;
     rankByStudent.set(current.studentId, rank);
   }

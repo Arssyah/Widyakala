@@ -25,6 +25,9 @@ import { InventoryItem } from '../modules/inventory/entities/inventory-item.enti
 import { InventoryRoom } from '../modules/inventory/entities/inventory-room.entity.js';
 import { ProcurementRequest } from '../modules/inventory/entities/procurement-request.entity.js';
 import { RoomRental } from '../modules/inventory/entities/room-rental.entity.js';
+import { BookLoan } from '../modules/library/entities/book-loan.entity.js';
+import { LibraryBook } from '../modules/library/entities/library-book.entity.js';
+import { ReadingLog } from '../modules/library/entities/reading-log.entity.js';
 import { GradeEntry } from '../modules/report-card/entities/grade-entry.entity.js';
 import { GradingPeriod } from '../modules/report-card/entities/grading-period.entity.js';
 import { ReportCard } from '../modules/report-card/entities/report-card.entity.js';
@@ -86,6 +89,9 @@ export function buildDatabaseOptions(): DataSourceOptions {
       InventoryItem,
       ProcurementRequest,
       RoomRental,
+      LibraryBook,
+      BookLoan,
+      ReadingLog,
     ],
     migrations: [
       toPosixGlob(path.resolve(import.meta.dirname, '../database/migrations/*.js')),

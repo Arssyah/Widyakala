@@ -77,10 +77,10 @@ async function handleSubmit(): Promise<void> {
 <template>
   <div class="flex min-h-[calc(100dvh-4.5rem)] items-center justify-center py-4 sm:py-8">
     <div
-      class="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-2xl shadow-slate-200/70 lg:min-h-[34rem] lg:grid-cols-12"
+      class="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-2xl shadow-slate-200/70 md:min-h-[32rem] md:grid-cols-12"
     >
       <section
-        class="school-grid-bg relative flex flex-col justify-between p-8 text-white sm:p-11 lg:col-span-5"
+        class="school-grid-bg relative flex flex-col justify-between p-7 text-white sm:p-9 md:col-span-5 lg:p-11"
         :style="{ backgroundColor: tenant.primaryColor }"
       >
         <div>
@@ -148,7 +148,7 @@ async function handleSubmit(): Promise<void> {
         </div>
       </section>
 
-      <section class="flex flex-col justify-center p-8 sm:p-12 lg:col-span-7">
+      <section class="flex flex-col justify-center p-7 sm:p-9 md:col-span-7 lg:p-12">
         <div class="mb-7">
           <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Satu Login Sekolah

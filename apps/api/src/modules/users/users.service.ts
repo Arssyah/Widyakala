@@ -13,6 +13,7 @@ import { UserRole } from '../access/entities/user-role.entity.js';
 import { AuditService } from '../audit/audit.service.js';
 import { AuthSession } from '../auth/entities/auth-session.entity.js';
 import type { CreateUserDto } from './dto/create-user.dto.js';
+import type { UpdateUserDto } from './dto/update-user.dto.js';
 import { User, type UserType } from './entities/user.entity.js';
 import {
   cleanupExcuseFilesOnDisk,
@@ -162,6 +163,73 @@ export class UsersService {
       user: this.toSummary(savedUser, roleCodes),
       temporaryPassword,
     };
+  }
+
+  async updateUser(
+    userId: string,
+    dto: UpdateUserDto,
+    actorUserId: string,
+  ): Promise<{ user: UserSummaryView }> {
+    const user = await this.userRepo.findOneBy({ id: userId });
+    if (!user) {
+      throw new NotFoundException('Pengguna tidak ditemukan');
+    }
+
+    const before = {
+      loginId: user.loginId,
+      fullName: user.fullName,
+      userType: user.userType,
+    };
+
+    if (dto.loginId !== undefined) {
+      const nextLoginId = dto.loginId.trim();
+      if (!nextLoginId) {
+        throw new BadRequestException('ID login wajib diisi');
+      }
+      if (nextLoginId.toLowerCase() !== user.loginId.toLowerCase()) {
+        const conflict = await this.userRepo
+          .createQueryBuilder('u')
+          .where('LOWER(u.login_id) = LOWER(:loginId)', { loginId: nextLoginId })
+          .andWhere('u.id <> :id', { id: user.id })
+          .getOne();
+        if (conflict) {
+          throw new ConflictException('ID login sudah digunakan');
+        }
+      }
+      user.loginId = nextLoginId;
+    }
+
+    if (dto.fullName !== undefined) {
+      const nextFullName = dto.fullName.trim();
+      if (!nextFullName) {
+        throw new BadRequestException('Nama lengkap wajib diisi');
+      }
+      user.fullName = nextFullName;
+    }
+
+    if (dto.userType !== undefined) {
+      user.userType = dto.userType;
+    }
+
+    await this.userRepo.save(user);
+
+    await this.auditService.record({
+      actorUserId,
+      action: 'users.updated',
+      entity: 'users',
+      entityId: user.id,
+      meta: {
+        before,
+        after: {
+          loginId: user.loginId,
+          fullName: user.fullName,
+          userType: user.userType,
+        },
+      },
+    });
+
+    const roles = await this.getRoleCodesForUser(user.id);
+    return { user: this.toSummary(user, roles) };
   }
 
   async updateStatus(

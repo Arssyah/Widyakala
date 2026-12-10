@@ -16,6 +16,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { ImportsModule } from './modules/imports/imports.module.js';
 import { InventoryModule } from './modules/inventory/inventory.module.js';
+import { LibraryModule } from './modules/library/library.module.js';
 import { ReportCardModule } from './modules/report-card/report-card.module.js';
 import { TenantModule } from './modules/tenant/tenant.module.js';
 import { UsersModule } from './modules/users/users.module.js';
@@ -55,6 +56,7 @@ import { UsersModule } from './modules/users/users.module.js';
     AttendanceModule,
     ReportCardModule,
     InventoryModule,
+    LibraryModule,
     TenantModule,
     HealthModule,
   ],

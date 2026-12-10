@@ -24,10 +24,44 @@ const selectedRoleIds = ref<string[]>(
   props.roles.filter((r) => props.user.roles.includes(r.code)).map((r) => r.id),
 );
 
-type OverrideMode = 'default' | 'allow' | 'deny';
-const appOverrides = ref<Record<string, OverrideMode>>(
-  Object.fromEntries(props.apps.map((app) => [app.id, 'default'])),
-);
+const manualOverrides = ref<Record<string, boolean>>({});
+
+const roleAllowedAppIds = computed(() => {
+  const allowed = new Set<string>();
+  for (const role of props.roles) {
+    if (selectedRoleIds.value.includes(role.id)) {
+      for (const appId of role.appIds) {
+        allowed.add(appId);
+      }
+    }
+  }
+  return allowed;
+});
+
+function isAppAllowed(appId: string): boolean {
+  if (appId in manualOverrides.value) {
+    return Boolean(manualOverrides.value[appId]);
+  }
+  return roleAllowedAppIds.value.has(appId);
+}
+
+function isCustomOverride(appId: string): boolean {
+  return isAppAllowed(appId) !== roleAllowedAppIds.value.has(appId);
+}
+
+function setAppAccess(appId: string, allow: boolean): void {
+  const roleDefault = roleAllowedAppIds.value.has(appId);
+  if (allow === roleDefault) {
+    const next = { ...manualOverrides.value };
+    delete next[appId];
+    manualOverrides.value = next;
+    return;
+  }
+  manualOverrides.value = {
+    ...manualOverrides.value,
+    [appId]: allow,
+  };
+}
 
 const submitting = ref(false);
 const loadingOverrides = ref(true);
@@ -64,9 +98,11 @@ onMounted(async () => {
     const res = await $fetch<{ overrides: UserAppOverrideInput[] }>(
       `/api/v1/access/users/${props.user.id}/apps`,
     );
+    const loaded: Record<string, boolean> = {};
     for (const item of res.overrides) {
-      appOverrides.value[item.appId] = item.isAllowed ? 'allow' : 'deny';
+      loaded[item.appId] = item.isAllowed;
     }
+    manualOverrides.value = loaded;
   } catch (err) {
     errorMessage.value = extractApiErrorMessage(err, 'Gagal memuat pengecualian akses.');
   } finally {
@@ -89,11 +125,11 @@ async function handleSave(): Promise<void> {
     });
 
     const overrides: UserAppOverrideInput[] = [];
-    for (const [appId, mode] of Object.entries(appOverrides.value)) {
-      if (mode === 'allow') {
-        overrides.push({ appId, isAllowed: true });
-      } else if (mode === 'deny') {
-        overrides.push({ appId, isAllowed: false });
+    for (const app of props.apps) {
+      const effective = isAppAllowed(app.id);
+      const roleDefault = roleAllowedAppIds.value.has(app.id);
+      if (effective !== roleDefault) {
+        overrides.push({ appId: app.id, isAllowed: effective });
       }
     }
 
@@ -182,9 +218,9 @@ async function handleSave(): Promise<void> {
         </fieldset>
 
         <div>
-          <h2 class="text-sm font-semibold text-slate-800">Pengecualian Akses Aplikasi</h2>
+          <h2 class="text-sm font-semibold text-slate-800">Akses Aplikasi</h2>
           <p class="mt-0.5 text-xs text-slate-500">
-            Menimpa izin bawaan peran (aplikasi nonaktif di sekolah tetap terkunci).
+            Otomatis mengikuti peran yang dipilih; ubah ke Izinkan/Tolak untuk pengecualian khusus pengguna ini (aplikasi nonaktif di sekolah tetap terkunci).
           </p>
           <div class="mt-2.5 grid grid-cols-1 gap-2 md:grid-cols-2">
             <div
@@ -193,18 +229,58 @@ async function handleSave(): Promise<void> {
               class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
             >
               <div class="min-w-0">
-                <span class="block truncate font-medium text-slate-800">{{ app.name }}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="truncate font-medium text-slate-800">{{ app.name }}</span>
+                  <span
+                    v-if="isCustomOverride(app.id)"
+                    class="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800"
+                  >
+                    Khusus
+                  </span>
+                </div>
                 <span v-if="!app.isEnabled" class="text-xs text-slate-400">(nonaktif)</span>
               </div>
-              <select
-                v-model="appOverrides[app.id]"
-                :aria-label="`Pengecualian akses ${app.name}`"
-                class="min-h-9 shrink-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700"
+
+              <div
+                role="radiogroup"
+                :aria-label="`Akses ${app.name}`"
+                class="inline-flex shrink-0 rounded-xl border border-slate-200 bg-slate-100/80 p-0.5 text-xs font-semibold"
               >
-                <option value="default">Ikuti Peran</option>
-                <option value="allow">Izinkan Khusus</option>
-                <option value="deny">Tolak Khusus</option>
-              </select>
+                <label
+                  class="cursor-pointer rounded-lg px-2.5 py-1.5 transition"
+                  :class="
+                    isAppAllowed(app.id)
+                      ? 'bg-emerald-600 text-white shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  "
+                >
+                  <input
+                    type="radio"
+                    :name="`app-access-${app.id}`"
+                    :checked="isAppAllowed(app.id)"
+                    class="sr-only"
+                    @change="setAppAccess(app.id, true)"
+                  />
+                  <span>Izinkan</span>
+                </label>
+                <label
+                  class="cursor-pointer rounded-lg px-2.5 py-1.5 transition"
+                  :class="
+                    !isAppAllowed(app.id)
+                      ? 'bg-rose-600 text-white shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  "
+                >
+                  <input
+                    type="radio"
+                    :name="`app-access-${app.id}`"
+                    :checked="!isAppAllowed(app.id)"
+                    class="sr-only"
+                    @change="setAppAccess(app.id, false)"
+                  />
+                  <span>Tolak</span>
+                </label>
+              </div>
             </div>
           </div>
         </div>

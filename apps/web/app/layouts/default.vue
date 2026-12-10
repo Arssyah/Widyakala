@@ -73,36 +73,12 @@ const userInitials = computed(() => {
       v-if="showHeader"
       class="sticky top-0 z-30 border-b border-slate-200/90 bg-white/90 backdrop-blur-md"
     >
-      <div class="flex w-full items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <div class="flex min-w-0 flex-1 items-center gap-4 sm:gap-6">
-          <NuxtLink
-            to="/"
-            class="flex shrink-0 items-center gap-2.5 rounded-lg py-0.5 transition hover:opacity-85"
-          >
-            <img
-              v-if="tenant.logoUrl"
-              :src="tenant.logoUrl"
-              :alt="tenant.name"
-              class="h-8 w-8 rounded-lg object-contain shadow-xs"
-            />
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="text-sm font-bold tracking-tight text-slate-900 sm:text-base">
-                  {{ tenant.name }}
-                </span>
-                <span
-                  class="hidden rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide sm:inline-block"
-                  style="background-color: var(--brand-tint); color: var(--brand-primary)"
-                >
-                  {{ tenant.levelCode }}
-                </span>
-              </div>
-            </div>
-          </NuxtLink>
-
+      <div class="ui-header-safe grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2.5 py-3 sm:gap-4">
+        <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <NuxtLink
             v-if="showBackButton"
             to="/"
+            aria-label="Kembali ke Portal"
             class="ui-btn ui-btn-secondary ui-btn-sm group shrink-0 gap-1.5 rounded-xl px-2.5 sm:px-3"
           >
             <svg
@@ -117,19 +93,41 @@ const userInitials = computed(() => {
             >
               <path d="m15 18-6-6 6-6" />
             </svg>
-            <span class="hidden sm:inline">Kembali</span>
+            <span class="hidden lg:inline">Kembali</span>
           </NuxtLink>
 
-          <span
-            v-if="showBackButton"
-            aria-hidden="true"
-            class="hidden h-5 w-px shrink-0 bg-slate-200 sm:block"
+          <HeaderQuickSearch
+            v-if="!user?.mustChangePassword"
+            class="hidden md:block"
           />
-
-          <HeaderQuickSearch v-if="!user?.mustChangePassword" />
         </div>
 
-        <div class="flex items-center gap-2.5">
+        <NuxtLink
+          to="/"
+          class="flex min-w-0 items-center justify-center gap-2.5 justify-self-center rounded-lg py-0.5 transition hover:opacity-85"
+        >
+          <img
+            v-if="tenant.logoUrl"
+            :src="tenant.logoUrl"
+            :alt="tenant.name"
+            class="h-8 w-8 shrink-0 rounded-lg object-contain shadow-xs"
+          />
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="truncate text-sm font-bold tracking-tight text-slate-900 sm:text-base">
+                {{ tenant.name }}
+              </span>
+              <span
+                class="hidden shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide sm:inline-block"
+                style="background-color: var(--brand-tint); color: var(--brand-primary)"
+              >
+                {{ tenant.levelCode }}
+              </span>
+            </div>
+          </div>
+        </NuxtLink>
+
+        <div class="flex items-center justify-end gap-2.5">
           <NuxtLink
             v-if="isAdmin && !user?.mustChangePassword"
             to="/admin"
@@ -264,7 +262,7 @@ const userInitials = computed(() => {
       </div>
     </header>
 
-    <main class="w-full px-4 py-6 sm:px-6 lg:px-8">
+    <main class="ui-main-safe w-full py-5 sm:py-6">
       <slot />
     </main>
 

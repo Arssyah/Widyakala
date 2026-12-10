@@ -10,7 +10,8 @@
     "academic",
     "attendance",
     "report-card",
-    "inventory"
+    "inventory",
+    "library"
   ],
   "reportCard": {
     "academicTermSystem": "semester",

@@ -11,11 +11,55 @@
   --control-border-hover: #94a3b8;
 }
 
+html {
+  scroll-padding-top: calc(4.75rem + env(safe-area-inset-top, 0px));
+}
+
 body {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background-color: #f8f8f5;
   color: #0f172a;
   accent-color: var(--brand-primary);
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+.ui-header-safe {
+  padding-inline-start: max(1rem, env(safe-area-inset-left, 0px));
+  padding-inline-end: max(1rem, env(safe-area-inset-right, 0px));
+}
+
+.ui-main-safe {
+  padding-inline-start: max(1rem, env(safe-area-inset-left, 0px));
+  padding-inline-end: max(1rem, env(safe-area-inset-right, 0px));
+  padding-block-end: max(1.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 640px) {
+  .ui-header-safe,
+  .ui-main-safe {
+    padding-inline-start: max(1.5rem, env(safe-area-inset-left, 0px));
+    padding-inline-end: max(1.5rem, env(safe-area-inset-right, 0px));
+  }
+}
+
+@media (min-width: 1024px) {
+  .ui-header-safe,
+  .ui-main-safe {
+    padding-inline-start: max(2rem, env(safe-area-inset-left, 0px));
+    padding-inline-end: max(2rem, env(safe-area-inset-right, 0px));
+  }
 }
 
 code,
@@ -349,11 +393,15 @@ code,
   color: #991b1b;
 }
 
-/* Segmented navigation tabs */
+/* Segmented navigation tabs (horizontal swipe on mobile/tablet, wrap on desktop) */
 .ui-tabs {
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.25rem;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
   padding: 0.25rem;
   border-radius: 0.875rem;
   border: 1px solid var(--surface-border);
@@ -361,8 +409,16 @@ code,
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
+@media (min-width: 1024px) {
+  .ui-tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+
 .ui-tab {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 0.45rem;
   min-block-size: 2.25rem;
@@ -370,6 +426,7 @@ code,
   border-radius: 0.625rem;
   font-size: 0.8125rem;
   font-weight: 600;
+  white-space: nowrap;
   color: #475569;
   cursor: pointer;
   transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
@@ -546,7 +603,7 @@ code,
   }
 }
 
-/* Bump touch target sizes on coarse pointers (WCAG 2.5.8) */
+/* Bump touch target sizes on coarse pointers (tablet/mobile, WCAG 2.5.5 / 2.5.8) */
 @media (pointer: coarse) {
   .ui-btn,
   .ui-select,
@@ -558,6 +615,15 @@ code,
   .ui-btn-sm,
   .ui-select-sm {
     min-block-size: 2.5rem;
+  }
+
+  .ui-icon-btn {
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+  }
+
+  .ui-kbd-hint {
+    display: none !important;
   }
 }
 

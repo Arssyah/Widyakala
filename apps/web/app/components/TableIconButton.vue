@@ -58,8 +58,12 @@ function updatePosition(): void {
   };
 }
 
-function showTooltip(): void {
+function showTooltip(event?: Event): void {
   if (props.disabled) return;
+  // Avoid lingering hover tooltips on touch taps (tablets/phones).
+  if (event && 'pointerType' in event && (event as PointerEvent).pointerType === 'touch') {
+    return;
+  }
   clearHideTimer();
   updatePosition();
   open.value = true;
@@ -90,11 +94,11 @@ onBeforeUnmount(() => {
     type="button"
     :disabled="props.disabled"
     :aria-label="props.ariaLabel || props.tooltip"
-    class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border shadow-2xs transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+    class="ui-icon-btn inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border shadow-2xs transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
     :class="VARIANT_CLASSES[props.variant]"
-    @pointerenter="showTooltip"
+    @pointerenter="showTooltip($event)"
     @pointerleave="scheduleHideTooltip"
-    @focusin="showTooltip"
+    @focusin="showTooltip($event)"
     @focusout="scheduleHideTooltip"
     @keydown="handleKeydown"
     @click="emit('click', $event)"

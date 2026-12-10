@@ -6,8 +6,6 @@ useHead({ title: 'Portal Aplikasi' });
 const { tenant } = useTenant();
 const { user } = useAuth();
 
-const filterMode = ref<'all' | 'allowed'>('all');
-
 const APP_ROUTES: Record<string, { path: string; description: string; category: string }> = {
   'admin-users': {
     path: '/admin/users',
@@ -54,14 +52,11 @@ const { data, pending, error, refresh } = await useFetch<{
 });
 
 // Modul administrasi sistem (`admin-users`) dipisahkan ke ruang kerja Panel Admin (/admin).
-const allApps = computed(() =>
-  (data.value?.apps ?? []).filter((app) => app.code !== 'admin-users'),
-);
-const allowedCount = computed(() => allApps.value.filter((a) => a.isAllowed).length);
-const filteredApps = computed(() =>
-  filterMode.value === 'allowed'
-    ? allApps.value.filter((a) => a.isAllowed)
-    : allApps.value,
+// Sesuai D-032, hanya tampilkan modul yang aktif dan memang diizinkan untuk peran pengguna ini.
+const visibleApps = computed(() =>
+  (data.value?.apps ?? []).filter(
+    (app) => app.code !== 'admin-users' && app.isEnabled && app.isAllowed,
+  ),
 );
 
 const greetingText = computed(() => {
@@ -78,6 +73,7 @@ const READY_MODULE_ROUTES = new Set([
   'attendance',
   'report-card',
   'inventory',
+  'library',
 ]);
 
 function appRoute(code: string): string | null {
@@ -90,32 +86,6 @@ function appDescription(code: string): string {
 
 function appCategory(code: string): string {
   return APP_ROUTES[code]?.category ?? 'Modul';
-}
-
-function statusBadge(app: PortalAppItem): {
-  label: string;
-  className: string;
-  kind: 'ready' | 'disabled' | 'denied';
-} {
-  if (!app.isEnabled) {
-    return {
-      label: 'Belum aktif',
-      className: 'bg-slate-100 text-slate-600 border-slate-200',
-      kind: 'disabled',
-    };
-  }
-  if (!app.isAllowed) {
-    return {
-      label: 'Tidak diizinkan',
-      className: 'bg-amber-50 text-amber-800 border-amber-200',
-      kind: 'denied',
-    };
-  }
-  return {
-    label: 'Bisa dibuka',
-    className: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    kind: 'ready',
-  };
 }
 </script>
 
@@ -136,72 +106,36 @@ function statusBadge(app: PortalAppItem): {
             {{ greetingText }}, {{ user?.fullName }}
           </h1>
           <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
-            Semua modul sekolah tampil di sini. Hanya modul yang aktif untuk sekolah dan diizinkan untuk peran Anda yang dapat dibuka.
+            Hanya modul yang aktif dan diperuntukkan bagi peran Anda yang ditampilkan di sini.
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
-          <div class="rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-center">
-            <p class="text-xl font-bold text-slate-900">{{ allowedCount }}</p>
-            <p class="text-xs font-medium text-slate-600">Siap Dibuka</p>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/80 px-5 py-3 text-center">
+            <p class="tabular-nums text-xl font-bold text-slate-900">{{ visibleApps.length }}</p>
+            <p class="text-xs font-medium text-slate-600">Modul Tersedia</p>
           </div>
-          <div class="rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-center">
-            <p class="text-xl font-bold text-slate-900">{{ allApps.length }}</p>
-            <p class="text-xs font-medium text-slate-600">Total Modul</p>
-          </div>
+          <button
+            type="button"
+            class="ui-btn ui-btn-secondary ui-btn-sm"
+            @click="() => refresh()"
+          >
+            <svg
+              aria-hidden="true"
+              class="h-3.5 w-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <path d="M21 3v6h-6" />
+            </svg>
+            <span>Muat Ulang</span>
+          </button>
         </div>
       </div>
     </section>
-
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-2xs">
-        <button
-          type="button"
-          :aria-pressed="filterMode === 'all'"
-          class="min-h-9 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition"
-          :class="
-            filterMode === 'all'
-              ? 'bg-slate-900 text-white'
-              : 'text-slate-600 hover:text-slate-900'
-          "
-          @click="filterMode = 'all'"
-        >
-          Semua Modul ({{ allApps.length }})
-        </button>
-        <button
-          type="button"
-          :aria-pressed="filterMode === 'allowed'"
-          class="min-h-9 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition"
-          :class="
-            filterMode === 'allowed'
-              ? 'bg-slate-900 text-white'
-              : 'text-slate-600 hover:text-slate-900'
-          "
-          @click="filterMode = 'allowed'"
-        >
-          Bisa Dibuka ({{ allowedCount }})
-        </button>
-      </div>
-
-      <button
-        type="button"
-        class="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
-        @click="() => refresh()"
-      >
-        <svg
-          aria-hidden="true"
-          class="h-3.5 w-3.5"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-          <path d="M21 3v6h-6" />
-        </svg>
-        <span>Muat Ulang</span>
-      </button>
-    </div>
 
     <div v-if="pending" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       <div
@@ -219,27 +153,32 @@ function statusBadge(app: PortalAppItem): {
       Gagal memuat daftar aplikasi. Silakan muat ulang halaman.
     </div>
 
+    <div
+      v-else-if="visibleApps.length === 0"
+      class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center"
+    >
+      <p class="text-sm font-semibold text-slate-800">
+        Belum ada modul yang dibuka untuk akun Anda.
+      </p>
+      <p class="mt-1 text-xs text-slate-500">
+        Hubungi admin sekolah apabila Anda memerlukan akses ke modul tertentu.
+      </p>
+    </div>
+
     <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       <article
-        v-for="app in filteredApps"
+        v-for="app in visibleApps"
         :key="app.id"
-        class="group flex flex-col justify-between rounded-2xl border p-5 transition sm:p-6"
-        :class="
-          app.isAllowed
-            ? 'border-slate-200 bg-white shadow-sm hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md'
-            : 'border-slate-200/80 bg-white/60 opacity-80'
-        "
+        class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md sm:p-6"
       >
         <div>
           <div class="flex items-start justify-between gap-3">
             <AppModuleIcon :code="app.code" />
 
             <span
-              class="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
-              :class="statusBadge(app).className"
+              class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800"
             >
               <svg
-                v-if="statusBadge(app).kind === 'ready'"
                 aria-hidden="true"
                 class="h-3 w-3"
                 viewBox="0 0 24 24"
@@ -249,19 +188,7 @@ function statusBadge(app: PortalAppItem): {
               >
                 <path d="M20 6 9 17l-5-5" />
               </svg>
-              <svg
-                v-else
-                aria-hidden="true"
-                class="h-3 w-3"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <rect width="18" height="11" x="3" y="11" rx="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              </svg>
-              <span>{{ statusBadge(app).label }}</span>
+              <span>Tersedia</span>
             </span>
           </div>
 
@@ -276,10 +203,9 @@ function statusBadge(app: PortalAppItem): {
 
         <div class="mt-5 border-t border-slate-100 pt-4">
           <NuxtLink
-            v-if="app.isAllowed && appRoute(app.code)"
+            v-if="appRoute(app.code)"
             :to="appRoute(app.code)!"
-            class="inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-2xs transition hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-            :style="{ backgroundColor: tenant.primaryColor }"
+            class="ui-btn ui-btn-primary ui-btn-sm"
           >
             <span>Buka Aplikasi</span>
             <svg
@@ -295,17 +221,10 @@ function statusBadge(app: PortalAppItem): {
           </NuxtLink>
 
           <span
-            v-else-if="app.isAllowed"
+            v-else
             class="inline-block text-xs font-medium text-slate-500"
           >
             Halaman modul akan hadir pada tahap berikutnya
-          </span>
-          <span v-else class="inline-block text-xs text-slate-500">
-            {{
-              app.isEnabled
-                ? 'Khusus peran yang diberi izin'
-                : 'Belum diaktifkan pada konfigurasi sekolah'
-            }}
           </span>
         </div>
       </article>

@@ -19,6 +19,7 @@ import type { AuthenticatedUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
+import { UpdateUserDto } from './dto/update-user.dto.js';
 import { UpdateUserStatusDto } from './dto/update-user-status.dto.js';
 import { type UserRelatedDataSummary } from './user-deletion.helper.js';
 import { type UserSummaryView, UsersService } from './users.service.js';
@@ -42,6 +43,15 @@ export class UsersController {
     @CurrentUser() actor: AuthenticatedUser,
   ): Promise<{ user: UserSummaryView; temporaryPassword: string }> {
     return this.usersService.createUser(dto, actor.id);
+  }
+
+  @Patch(':id')
+  async updateUser(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateUserDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ): Promise<{ user: UserSummaryView }> {
+    return this.usersService.updateUser(id, dto, actor.id);
   }
 
   @Patch(':id/status')
