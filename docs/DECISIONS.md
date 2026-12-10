@@ -199,6 +199,10 @@ dan tandai entri lama sebagai "digantikan oleh D-xxx".
   - `class_students` (`id` UUID PK, `class_id`, `student_id`, `joined_on`, `left_on` null, plus *partial unique index* aktif `(class_id, student_id) WHERE left_on IS NULL`; layanan backend juga memastikan 1 murid hanya aktif di 1 kelas per tahun ajaran).
 - **Alasan**: Mematuhi prinsip minimisasi data anak, mendukung banyak anak per satu akun wali, dan menjaga riwayat perpindahan kelas tanpa menghapus jejak data historis.
 
+## D-027 (2026-12-10): Schema `imports` untuk impor massal CSV data induk (Tahap 1C)
+- **Keputusan**: Menambah schema PostgreSQL `imports` dengan tabel `import_batches` (migration `CreateImportsSchema1765344000000`) untuk mencatat setiap riwayat impor CSV (`students`, `teachers`, `guardians`), jumlah baris dibuat/dilewati/gagal, serta `error_report` JSONB. Impor memakai alur dua langkah (pratinjau + validasi lalu simpan), bersifat idempoten untuk baris duplikat (melewati NIS/ID yang sudah ada), dan mengembalikan daftar kredensial sementara akun baru untuk diunduh admin.
+- **Alasan**: Memenuhi kebutuhan cadangan input massal dari spreadsheet (`SPEC.md` 5.5) secara aman, teraudit, dan dapat diulang tanpa menggandakan akun.
+
 ## Keputusan tertunda
 - Kebijakan retensi backup.
 - Kurikulum SD dan komponen nilai raport (pemilik belum punya contoh raport).

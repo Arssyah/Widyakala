@@ -4,6 +4,7 @@ export function useAuth() {
   const user = useState<UserProfile | null>('auth:user', () => null);
   const loaded = useState<boolean>('auth:loaded', () => false);
   const requestFetch = useRequestFetch();
+  const { runWithSplash } = useAuthSplash();
 
   async function fetchMe(force = false): Promise<UserProfile | null> {
     if (loaded.value && !force) {
@@ -57,7 +58,6 @@ export function useAuth() {
   }
 
   async function logout(): Promise<void> {
-    const { runWithSplash } = useAuthSplash();
     // Capture account name before clearing user state so the logout splash can display it.
     const accountName = user.value?.fullName?.trim() || user.value?.loginId || '';
 

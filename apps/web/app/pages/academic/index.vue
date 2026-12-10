@@ -16,7 +16,7 @@ const { user } = useAuth();
 const canEdit = computed(() => (user.value?.roles ?? []).includes('admin'));
 
 const activeTab = ref<
-  'years' | 'subjects' | 'classes' | 'students' | 'teachers' | 'guardians'
+  'years' | 'subjects' | 'classes' | 'students' | 'teachers' | 'guardians' | 'imports'
 >('years');
 const years = ref<AcademicYearItem[]>([]);
 const subjects = ref<SubjectItem[]>([]);
@@ -176,6 +176,15 @@ onMounted(() => {
           <span>Wali Murid</span>
           <span class="ui-tab-count">{{ guardians.length }}</span>
         </button>
+        <button
+          v-if="canEdit"
+          type="button"
+          :aria-pressed="activeTab === 'imports'"
+          class="ui-tab"
+          @click="activeTab = 'imports'"
+        >
+          <span>Impor CSV</span>
+        </button>
       </div>
 
       <div
@@ -221,10 +230,14 @@ onMounted(() => {
         @changed="loadAll"
       />
       <AcademicGuardiansSection
-        v-else
+        v-else-if="activeTab === 'guardians'"
         :guardians="guardians"
         :students="students"
         :can-edit="canEdit"
+        @changed="loadAll"
+      />
+      <AcademicImportsSection
+        v-else
         @changed="loadAll"
       />
     </template>

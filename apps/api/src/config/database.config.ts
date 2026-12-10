@@ -18,6 +18,7 @@ import { UserAppAccess } from '../modules/access/entities/user-app-access.entity
 import { UserRole } from '../modules/access/entities/user-role.entity.js';
 import { AuditLog } from '../modules/audit/entities/audit-log.entity.js';
 import { AuthSession } from '../modules/auth/entities/auth-session.entity.js';
+import { ImportBatch } from '../modules/imports/entities/import-batch.entity.js';
 import { User } from '../modules/users/entities/user.entity.js';
 import { loadRootEnv, requireEnv } from './env.js';
 
@@ -64,6 +65,7 @@ export function buildDatabaseOptions(): DataSourceOptions {
       Guardian,
       StudentGuardian,
       ClassStudent,
+      ImportBatch,
     ],
     migrations: [
       toPosixGlob(path.resolve(import.meta.dirname, '../database/migrations/*.js')),

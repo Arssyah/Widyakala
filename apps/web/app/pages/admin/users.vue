@@ -10,6 +10,7 @@ useHead({ title: 'Manajemen Pengguna & Akses' });
 
 const { tenant } = useTenant();
 const { user: currentUser } = useAuth();
+const toast = useToast();
 
 const activeTab = ref<'users' | 'roles' | 'school'>('users');
 const searchQuery = ref('');
@@ -90,11 +91,11 @@ async function handleUserCreated(payload: {
     fullName: payload.user.fullName,
     temporaryPassword: payload.temporaryPassword,
   };
-  await loadData();
-  useToast().success(
+  toast.success(
     'Pengguna dibuat',
     `Akun ${payload.user.fullName} (${payload.user.loginId}) berhasil dibuat.`,
   );
+  await loadData();
 }
 
 async function toggleUserStatus(target: UserSummary): Promise<void> {
@@ -106,7 +107,7 @@ async function toggleUserStatus(target: UserSummary): Promise<void> {
       body: { isActive: nextActive },
     });
     await loadData();
-    useToast().success(
+    toast.success(
       'Status pengguna diperbarui',
       `${target.fullName} kini berstatus ${nextActive ? 'aktif' : 'nonaktif'}.`,
     );
@@ -128,11 +129,11 @@ async function handleResetPassword(target: UserSummary): Promise<void> {
       fullName: res.user.fullName,
       temporaryPassword: res.temporaryPassword,
     };
-    await loadData();
-    useToast().success(
+    toast.success(
       'Password direset',
       `Password sementara baru untuk ${res.user.fullName} siap disalin.`,
     );
+    await loadData();
   } catch (err) {
     actionError.value = extractApiErrorMessage(err, 'Gagal mereset password pengguna.');
   }
@@ -151,7 +152,7 @@ async function toggleRoleApp(role: RoleWithApps, appId: string): Promise<void> {
       body: { appIds: nextAppIds },
     });
     role.appIds = nextAppIds;
-    useToast().success(
+    toast.success(
       'Akses peran disimpan',
       `Hak akses aplikasi untuk peran ${role.name} diperbarui.`,
     );
@@ -162,11 +163,11 @@ async function toggleRoleApp(role: RoleWithApps, appId: string): Promise<void> {
 
 async function handleAccessSaved(): Promise<void> {
   editingAccessUser.value = null;
-  await loadData();
-  useToast().success(
+  toast.success(
     'Akses pengguna disimpan',
     'Perubahan pengecualian akses pengguna telah diterapkan.',
   );
+  await loadData();
 }
 </script>
 

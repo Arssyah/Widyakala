@@ -103,3 +103,42 @@ export interface ClassRosterItem {
   gender: StudentGender | null;
   joinedOn: string;
 }
+
+export type ImportEntityType = 'students' | 'teachers' | 'guardians';
+
+export interface ImportPreviewRow {
+  rowNumber: number;
+  status: 'valid' | 'skip' | 'error';
+  message: string;
+  data: Record<string, string>;
+}
+
+export interface ImportPreviewResult {
+  entityType: ImportEntityType;
+  fileName: string;
+  totalRows: number;
+  validCount: number;
+  skipCount: number;
+  errorCount: number;
+  rows: ImportPreviewRow[];
+}
+
+export interface ImportedCredentialItem {
+  loginId: string;
+  fullName: string;
+  temporaryPassword: string;
+  entityType: ImportEntityType;
+}
+
+export interface ImportBatchItem {
+  id: string;
+  entityType: ImportEntityType;
+  fileName: string;
+  totalRows: number;
+  createdRows: number;
+  skippedRows: number;
+  failedRows: number;
+  errorReport: Array<{ rowNumber: number; message: string }>;
+  importedByName: string | null;
+  createdAt: string;
+}

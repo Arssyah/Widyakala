@@ -13,6 +13,7 @@ import { AccessModule } from './modules/access/access.module.js';
 import { AuditModule } from './modules/audit/audit.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { ImportsModule } from './modules/imports/imports.module.js';
 import { TenantModule } from './modules/tenant/tenant.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 
@@ -47,6 +48,7 @@ import { UsersModule } from './modules/users/users.module.js';
     AccessModule,
     UsersModule,
     AcademicModule,
+    ImportsModule,
     TenantModule,
     HealthModule,
   ],

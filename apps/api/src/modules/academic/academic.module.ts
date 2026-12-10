@@ -55,5 +55,6 @@ import { Teacher } from './entities/teacher.entity.js';
     AcademicGuardiansService,
     AcademicEnrollmentsService,
   ],
+  exports: [AcademicPeopleService, AcademicGuardiansService],
 })
 export class AcademicModule {}
