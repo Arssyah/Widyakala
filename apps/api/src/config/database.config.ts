@@ -20,6 +20,9 @@ import { AttendanceExcuseFile } from '../modules/attendance/entities/attendance-
 import { AttendanceRecord } from '../modules/attendance/entities/attendance-record.entity.js';
 import { AuditLog } from '../modules/audit/entities/audit-log.entity.js';
 import { AuthSession } from '../modules/auth/entities/auth-session.entity.js';
+import { DocumentArchive } from '../modules/correspondence/entities/document-archive.entity.js';
+import { LetterTemplate } from '../modules/correspondence/entities/letter-template.entity.js';
+import { Letter } from '../modules/correspondence/entities/letter.entity.js';
 import { ImportBatch } from '../modules/imports/entities/import-batch.entity.js';
 import { InventoryItem } from '../modules/inventory/entities/inventory-item.entity.js';
 import { InventoryRoom } from '../modules/inventory/entities/inventory-room.entity.js';
@@ -92,6 +95,9 @@ export function buildDatabaseOptions(): DataSourceOptions {
       LibraryBook,
       BookLoan,
       ReadingLog,
+      LetterTemplate,
+      Letter,
+      DocumentArchive,
     ],
     migrations: [
       toPosixGlob(path.resolve(import.meta.dirname, '../database/migrations/*.js')),

@@ -40,6 +40,9 @@
 ## Tahap 4: Perpustakaan
 - [x] Perpustakaan (`library.books`, `book_loans`, `reading_logs`), API `/library`, integrasi aktivitas perpustakaan sebagai pemisah peringkat raport #2 (`totalScore` → `alpaCount` → `libraryActivityCount`), dan halaman `/library` (katalog buku lama/baru, peminjaman & pengembalian stok otomatis, catatan bacaan murid)
 
+## Tahap 5: Persuratan & Arsip 10 Tahun
+- [x] Persuratan (`correspondence.letter_templates`, `letters`, `archives`), API `/correspondence`, alur persetujuan Kepala Sekolah (`draft` → `pending_approval` → `approved`/`rejected` → `archived`), unggah arsip PDF/gambar non-publik (`data/archives/`) dengan checksum SHA-256 & retensi bawaan 10 tahun, pratinjau cetak berkop dinamis, dan halaman `/correspondence`
+
 ## Berikutnya
 - [ ] Alur persetujuan Kepala Sekolah & riwayat log data terkait untuk penghapusan akun di produksi (`D-030`)
-- Tahap 5: Persuratan & Arsip (`correspondence`). Tahap 6: Profil Sekolah / PPDB. Lihat `SPEC.md`.
+- Tahap 6: Profil Sekolah / PPDB / Info Lowongan Kerja (`public-site`). Lihat `SPEC.md`.

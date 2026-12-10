@@ -248,6 +248,13 @@ dan tandai entri lama sebagai "digantikan oleh D-xxx".
   2. Aktivitas perpustakaan murid (jumlah peminjaman + catatan bacaan pada tahun ajaran terkait) diintegrasikan sebagai pemisah peringkat raport tingkat kedua setelah jumlah `alpa` (`totalScore` DESC → `alpaCount` ASC → `libraryActivityCount` DESC).
 - **Alasan**: Memenuhi kebutuhan modul perpustakaan (`SPEC.md` 5.4) sekaligus mengaktifkan aturan pemisah peringkat raport berbasis literasi (`SPEC.md` 5.3).
 
+## D-034 (2026-12-10): Skema Persuratan & Arsip 10 Tahun (Tahap 5)
+- **Keputusan**: Menambah schema PostgreSQL `correspondence` dengan 3 tabel (`letter_templates`, `letters`, `archives`) lewat migration `CreateCorrespondenceSchema1765362000000`.
+  1. Template surat memakai teks/HTML dengan variabel placeholder (`{{nama_sekolah}}`, `{{nomor_surat}}`, `{{tanggal_surat}}`, `{{penerima}}`, `{{perihal}}`).
+  2. Surat resmi memiliki alur status `draft` → `pending_approval` → `approved`/`rejected` (oleh `kepala_sekolah` atau `admin`) → `archived`.
+  3. File arsip PDF/gambar disimpan di volume non-publik `data/archives/` terpisah dari database (`ARCHITECTURE.md` 7.0); database menyimpan metadata, checksum SHA-256, dan masa retensi bawaan **10 tahun** (`retention_until`).
+- **Alasan**: Memenuhi kebutuhan persuratan, persetujuan Kepala Sekolah, dan pengarsipan jangka panjang 10 tahun (`SPEC.md` 3 & 5.4) tanpa membebani database PostgreSQL dengan blob biner.
+
 ## Keputusan tertunda
 - Kebijakan retensi backup.
 - Kurikulum SD dan komponen nilai raport (pemilik belum punya contoh raport).

@@ -228,7 +228,7 @@ onMounted(() => {
         Memuat data akademik...
       </div>
 
-      <AcademicAcademicYearsSection
+      <AcademicYearsSection
         v-else-if="activeTab === 'years'"
         :years="years"
         :can-edit="canEdit"

@@ -74,6 +74,7 @@ const READY_MODULE_ROUTES = new Set([
   'report-card',
   'inventory',
   'library',
+  'correspondence',
 ]);
 
 function appRoute(code: string): string | null {
