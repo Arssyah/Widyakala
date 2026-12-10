@@ -27,6 +27,7 @@ const DEFAULT_APPS: ReadonlyArray<{ code: string; name: string }> = [
   { code: 'inventory', name: 'Inventaris & Sewa Ruangan' },
   { code: 'library', name: 'Perpustakaan' },
   { code: 'correspondence', name: 'Persuratan & Arsip' },
+  { code: 'public-site', name: 'Profil Sekolah, PPDB & Loker' },
 ];
 
 /**
@@ -68,6 +69,7 @@ export async function seedAccessBaseline(dataSource: DataSource): Promise<void> 
     'inventory',
     'library',
     'correspondence',
+    'public-site',
   ]) {
     if (!enabledSet.has(appCode)) {
       continue;

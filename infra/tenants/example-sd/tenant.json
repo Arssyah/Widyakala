@@ -12,7 +12,8 @@
     "report-card",
     "inventory",
     "library",
-    "correspondence"
+    "correspondence",
+    "public-site"
   ],
   "reportCard": {
     "academicTermSystem": "semester",

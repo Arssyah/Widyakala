@@ -255,6 +255,13 @@ dan tandai entri lama sebagai "digantikan oleh D-xxx".
   3. File arsip PDF/gambar disimpan di volume non-publik `data/archives/` terpisah dari database (`ARCHITECTURE.md` 7.0); database menyimpan metadata, checksum SHA-256, dan masa retensi bawaan **10 tahun** (`retention_until`).
 - **Alasan**: Memenuhi kebutuhan persuratan, persetujuan Kepala Sekolah, dan pengarsipan jangka panjang 10 tahun (`SPEC.md` 3 & 5.4) tanpa membebani database PostgreSQL dengan blob biner.
 
+## D-035 (2026-12-10): Skema Profil Sekolah, PPDB & Info Lowongan Kerja (Tahap 6)
+- **Keputusan**: Menambah schema PostgreSQL `public_site` dengan 3 tabel (`school_profile` singleton `id=1`, `ppdb_applications`, `job_vacancies`) lewat migration `CreatePublicSiteSchema1765365600000`.
+  1. Endpoint publik (`/api/v1/public/*`) terbuka tanpa login untuk membaca profil sekolah, daftar lowongan aktif, mengirim pendaftaran PPDB, dan mengecek status pendaftaran tunggal lewat kode registrasi (`PPDB-YYYY-NNNN`) tanpa mengekspos data pendaftar lain (privasi data anak).
+  2. Endpoint pengelolaan (`/api/v1/public-site/*`) dilindungi `JwtAuthGuard`, `RolesGuard`, dan `AppAccessGuard('public-site')` untuk admin, staff, dan kepala sekolah.
+  3. Halaman publik berada di `/school` (layout publik tanpa login), sementara dasbor pengelolaannya berada di `/public-site`.
+- **Alasan**: Memenuhi lingkup Tahap 6 (`SPEC.md` 5.4) dengan pemisahan tegas antara akses publik dan pengelolaan internal serta tanpa hardcode informasi sekolah di kode.
+
 ## Keputusan tertunda
 - Kebijakan retensi backup.
 - Kurikulum SD dan komponen nilai raport (pemilik belum punya contoh raport).

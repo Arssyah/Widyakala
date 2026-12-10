@@ -31,6 +31,9 @@ import { RoomRental } from '../modules/inventory/entities/room-rental.entity.js'
 import { BookLoan } from '../modules/library/entities/book-loan.entity.js';
 import { LibraryBook } from '../modules/library/entities/library-book.entity.js';
 import { ReadingLog } from '../modules/library/entities/reading-log.entity.js';
+import { JobVacancy } from '../modules/public-site/entities/job-vacancy.entity.js';
+import { PpdbApplication } from '../modules/public-site/entities/ppdb-application.entity.js';
+import { SchoolProfile } from '../modules/public-site/entities/school-profile.entity.js';
 import { GradeEntry } from '../modules/report-card/entities/grade-entry.entity.js';
 import { GradingPeriod } from '../modules/report-card/entities/grading-period.entity.js';
 import { ReportCard } from '../modules/report-card/entities/report-card.entity.js';
@@ -98,6 +101,9 @@ export function buildDatabaseOptions(): DataSourceOptions {
       LetterTemplate,
       Letter,
       DocumentArchive,
+      SchoolProfile,
+      PpdbApplication,
+      JobVacancy,
     ],
     migrations: [
       toPosixGlob(path.resolve(import.meta.dirname, '../database/migrations/*.js')),

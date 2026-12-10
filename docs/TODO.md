@@ -43,6 +43,9 @@
 ## Tahap 5: Persuratan & Arsip 10 Tahun
 - [x] Persuratan (`correspondence.letter_templates`, `letters`, `archives`), API `/correspondence`, alur persetujuan Kepala Sekolah (`draft` → `pending_approval` → `approved`/`rejected` → `archived`), unggah arsip PDF/gambar non-publik (`data/archives/`) dengan checksum SHA-256 & retensi bawaan 10 tahun, pratinjau cetak berkop dinamis, dan halaman `/correspondence`
 
+## Tahap 6: Profil Sekolah, PPDB & Info Lowongan Kerja
+- [x] Situs Publik & Pengelolaan (`public_site.school_profile`, `ppdb_applications`, `job_vacancies`), API publik (`/api/v1/public/*` tanpa login) & pengelolaan (`/api/v1/public-site/*` ber-RBAC), halaman publik `/school` (profil/visi/misi, formulir PPDB & cek status registrasi, info lowongan guru/staff), dan dasbor pengelolaan `/public-site`
+
 ## Berikutnya
 - [ ] Alur persetujuan Kepala Sekolah & riwayat log data terkait untuk penghapusan akun di produksi (`D-030`)
-- Tahap 6: Profil Sekolah / PPDB / Info Lowongan Kerja (`public-site`). Lihat `SPEC.md`.
+- [ ] Latih deploy sekali di VPS sementara sebelum rilis sekolah pertama (`docs/DEPLOY.md`)

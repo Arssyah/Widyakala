@@ -42,6 +42,11 @@ const APP_ROUTES: Record<string, { path: string; description: string; category: 
     category: 'Tata Usaha',
     description: 'Template surat resmi sekolah dan arsip dokumen jangka panjang.',
   },
+  'public-site': {
+    path: '/public-site',
+    category: 'Humas & Publik',
+    description: 'Profil sekolah publik, pendaftaran PPDB online, dan info lowongan guru/staff.',
+  },
 };
 
 const { data, pending, error, refresh } = await useFetch<{
@@ -75,6 +80,7 @@ const READY_MODULE_ROUTES = new Set([
   'inventory',
   'library',
   'correspondence',
+  'public-site',
 ]);
 
 function appRoute(code: string): string | null {

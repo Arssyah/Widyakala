@@ -1,6 +1,11 @@
 import { resolveDefaultHomePath } from '~/types/auth';
 
 export default defineNuxtRouteMiddleware(async (to) => {
+  // Halaman publik profil sekolah, PPDB, dan lowongan terbuka tanpa login
+  if (to.path === '/school' || to.path.startsWith('/school/')) {
+    return;
+  }
+
   const { user, loaded, fetchMe } = useAuth();
 
   if (!loaded.value) {
