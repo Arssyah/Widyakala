@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import type {
   AcademicYearItem,
+  GuardianDirectoryItem,
   SchoolClassItem,
+  StudentDirectoryItem,
   SubjectItem,
+  TeacherDirectoryItem,
   TeacherOption,
 } from '~/types/academic';
 import { extractApiErrorMessage } from '~/types/auth';
@@ -12,11 +15,16 @@ useHead({ title: 'Data Induk Akademik' });
 const { user } = useAuth();
 const canEdit = computed(() => (user.value?.roles ?? []).includes('admin'));
 
-const activeTab = ref<'years' | 'subjects' | 'classes'>('years');
+const activeTab = ref<
+  'years' | 'subjects' | 'classes' | 'students' | 'teachers' | 'guardians'
+>('years');
 const years = ref<AcademicYearItem[]>([]);
 const subjects = ref<SubjectItem[]>([]);
 const classes = ref<SchoolClassItem[]>([]);
 const teachers = ref<TeacherOption[]>([]);
+const students = ref<StudentDirectoryItem[]>([]);
+const teachersDirectory = ref<TeacherDirectoryItem[]>([]);
+const guardians = ref<GuardianDirectoryItem[]>([]);
 const loading = ref(true);
 const loadError = ref('');
 
@@ -29,16 +37,32 @@ async function loadAll(): Promise<void> {
   loading.value = true;
   loadError.value = '';
   try {
-    const [yearsRes, subjectsRes, classesRes, teachersRes] = await Promise.all([
+    const [
+      yearsRes,
+      subjectsRes,
+      classesRes,
+      teachersRes,
+      studentsRes,
+      teachersDirRes,
+      guardiansRes,
+    ] = await Promise.all([
       $fetch<{ years: AcademicYearItem[] }>('/api/v1/academic/years'),
       $fetch<{ subjects: SubjectItem[] }>('/api/v1/academic/subjects'),
       $fetch<{ classes: SchoolClassItem[] }>('/api/v1/academic/classes'),
       $fetch<{ teachers: TeacherOption[] }>('/api/v1/academic/teachers'),
+      $fetch<{ students: StudentDirectoryItem[] }>('/api/v1/academic/students'),
+      $fetch<{ teachers: TeacherDirectoryItem[] }>(
+        '/api/v1/academic/teachers-directory',
+      ),
+      $fetch<{ guardians: GuardianDirectoryItem[] }>('/api/v1/academic/guardians'),
     ]);
     years.value = yearsRes.years;
     subjects.value = subjectsRes.subjects;
     classes.value = classesRes.classes;
     teachers.value = teachersRes.teachers;
+    students.value = studentsRes.students;
+    teachersDirectory.value = teachersDirRes.teachers;
+    guardians.value = guardiansRes.guardians;
   } catch (err) {
     loadError.value = extractApiErrorMessage(
       err,
@@ -62,13 +86,13 @@ onMounted(() => {
           class="inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold"
           style="background-color: var(--brand-tint); color: var(--brand-primary)"
         >
-          Tahap 1A · Struktur Akademik
+          Tahap 1 · Data Induk Sekolah
         </span>
         <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">
           Data Induk Akademik
         </h1>
         <p class="mt-1 text-sm text-slate-600">
-          Kelola tahun ajaran, semester, mata pelajaran master, dan rombongan belajar.
+          Kelola tahun ajaran, semester, mata pelajaran, rombongan belajar, murid, guru, dan wali murid.
         </p>
       </div>
 
@@ -125,6 +149,33 @@ onMounted(() => {
           <span>Kelas / Rombel</span>
           <span class="ui-tab-count">{{ classes.length }}</span>
         </button>
+        <button
+          type="button"
+          :aria-pressed="activeTab === 'students'"
+          class="ui-tab"
+          @click="activeTab = 'students'"
+        >
+          <span>Murid</span>
+          <span class="ui-tab-count">{{ students.length }}</span>
+        </button>
+        <button
+          type="button"
+          :aria-pressed="activeTab === 'teachers'"
+          class="ui-tab"
+          @click="activeTab = 'teachers'"
+        >
+          <span>Guru</span>
+          <span class="ui-tab-count">{{ teachersDirectory.length }}</span>
+        </button>
+        <button
+          type="button"
+          :aria-pressed="activeTab === 'guardians'"
+          class="ui-tab"
+          @click="activeTab = 'guardians'"
+        >
+          <span>Wali Murid</span>
+          <span class="ui-tab-count">{{ guardians.length }}</span>
+        </button>
       </div>
 
       <div
@@ -147,11 +198,32 @@ onMounted(() => {
         @changed="loadAll"
       />
       <AcademicClassesSection
-        v-else
+        v-else-if="activeTab === 'classes'"
         :years="years"
         :classes="classes"
         :subjects="subjects"
         :teachers="teachers"
+        :students="students"
+        :can-edit="canEdit"
+        @changed="loadAll"
+      />
+      <AcademicStudentsSection
+        v-else-if="activeTab === 'students'"
+        :students="students"
+        :classes="classes"
+        :can-edit="canEdit"
+        @changed="loadAll"
+      />
+      <AcademicTeachersSection
+        v-else-if="activeTab === 'teachers'"
+        :teachers="teachersDirectory"
+        :can-edit="canEdit"
+        @changed="loadAll"
+      />
+      <AcademicGuardiansSection
+        v-else
+        :guardians="guardians"
+        :students="students"
         :can-edit="canEdit"
         @changed="loadAll"
       />

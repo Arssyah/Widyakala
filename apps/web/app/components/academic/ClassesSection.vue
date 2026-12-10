@@ -2,6 +2,7 @@
 import type {
   AcademicYearItem,
   SchoolClassItem,
+  StudentDirectoryItem,
   SubjectItem,
   TeacherOption,
 } from '~/types/academic';
@@ -12,6 +13,7 @@ const props = defineProps<{
   classes: SchoolClassItem[];
   subjects: SubjectItem[];
   teachers: TeacherOption[];
+  students: StudentDirectoryItem[];
   canEdit: boolean;
 }>();
 
@@ -30,6 +32,7 @@ const homeroomTeacherId = ref('');
 const submitting = ref(false);
 const errorMessage = ref('');
 const managingClass = ref<SchoolClassItem | null>(null);
+const managingRosterClass = ref<SchoolClassItem | null>(null);
 
 watch(
   () => props.years,
@@ -234,14 +237,24 @@ async function updateHomeroom(c: SchoolClassItem, teacherId: string): Promise<vo
                 {{ c.subjectCount }} mapel
               </td>
               <td data-label="Aksi" class="text-right">
-                <button
-                  type="button"
-                  class="ui-btn ui-btn-soft ui-btn-sm"
-                  :aria-label="`Atur mapel dan guru untuk kelas ${c.name}`"
-                  @click="managingClass = c"
-                >
-                  Atur Mapel & Guru
-                </button>
+                <div class="inline-flex flex-wrap justify-end gap-1.5">
+                  <button
+                    type="button"
+                    class="ui-btn ui-btn-secondary ui-btn-sm"
+                    :aria-label="`Atur anggota murid untuk kelas ${c.name}`"
+                    @click="managingRosterClass = c"
+                  >
+                    Anggota
+                  </button>
+                  <button
+                    type="button"
+                    class="ui-btn ui-btn-soft ui-btn-sm"
+                    :aria-label="`Atur mapel dan guru untuk kelas ${c.name}`"
+                    @click="managingClass = c"
+                  >
+                    Mapel & Guru
+                  </button>
+                </div>
               </td>
             </tr>
             <tr v-if="filteredClasses.length === 0">
@@ -261,6 +274,15 @@ async function updateHomeroom(c: SchoolClassItem, teacherId: string): Promise<vo
       :teachers="props.teachers"
       :can-edit="props.canEdit"
       @close="managingClass = null"
+      @changed="emit('changed')"
+    />
+
+    <AcademicClassStudentsDialog
+      v-if="managingRosterClass"
+      :school-class="managingRosterClass"
+      :students="props.students"
+      :can-edit="props.canEdit"
+      @close="managingRosterClass = null"
       @changed="emit('changed')"
     />
   </div>

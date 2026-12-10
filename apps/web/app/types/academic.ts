@@ -48,3 +48,58 @@ export interface ClassSubjectItem {
   teacherId: string | null;
   teacherName: string | null;
 }
+
+export type StudentGender = 'L' | 'P';
+
+export interface StudentGuardianSummary {
+  guardianId: string;
+  loginId: string;
+  fullName: string;
+  phone: string | null;
+  relation: string;
+}
+
+export interface StudentDirectoryItem {
+  id: string;
+  loginId: string;
+  fullName: string;
+  birthDate: string | null;
+  gender: StudentGender | null;
+  isActive: boolean;
+  currentClassId: string | null;
+  currentClassName: string | null;
+  guardians: StudentGuardianSummary[];
+}
+
+export interface TeacherDirectoryItem {
+  id: string;
+  loginId: string;
+  fullName: string;
+  isActive: boolean;
+  homeroomClassCount: number;
+}
+
+export interface GuardianStudentSummary {
+  studentId: string;
+  loginId: string;
+  fullName: string;
+  relation: string;
+}
+
+export interface GuardianDirectoryItem {
+  id: string;
+  loginId: string;
+  fullName: string;
+  phone: string | null;
+  isActive: boolean;
+  students: GuardianStudentSummary[];
+}
+
+export interface ClassRosterItem {
+  enrollmentId: string;
+  studentId: string;
+  loginId: string;
+  fullName: string;
+  gender: StudentGender | null;
+  joinedOn: string;
+}

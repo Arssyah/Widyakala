@@ -190,6 +190,15 @@ dan tandai entri lama sebagai "digantikan oleh D-xxx".
   3. Pencarian `login_id` saat login bersifat *case-insensitive* (`LOWER(login_id)`) agar input huruf kapital pada formulir login tetap cocok dengan akun yang ada.
 - **Alasan**: Mencegah penyalahgunaan perubahan password berulang oleh pengguna, tetap memungkinkan pemulihan oleh admin, dan mendukung input ID login huruf kapital tanpa memutus akun yang sudah terdaftar.
 
+## D-026 (2026-12-10): Skema Data Orang & Penempatan Kelas (Tahap 1B)
+- **Keputusan**: Menambah 5 tabel pada schema `academic` lewat migration `CreateAcademicPeopleAndEnrollments1765340400000`:
+  - `students` (`user_id` PK/FK `core.users`, `birth_date` null, `gender` `'L'|'P'|null`)
+  - `teachers` (`user_id` PK/FK `core.users`)
+  - `guardians` (`user_id` PK/FK `core.users`, `phone` null; `login_id` akun di-generate acak unik `W-XXXXXX`)
+  - `student_guardians` (PK komposit `student_id, guardian_id`, `relation` default `'Wali'`)
+  - `class_students` (`id` UUID PK, `class_id`, `student_id`, `joined_on`, `left_on` null, plus *partial unique index* aktif `(class_id, student_id) WHERE left_on IS NULL`; layanan backend juga memastikan 1 murid hanya aktif di 1 kelas per tahun ajaran).
+- **Alasan**: Mematuhi prinsip minimisasi data anak, mendukung banyak anak per satu akun wali, dan menjaga riwayat perpindahan kelas tanpa menghapus jejak data historis.
+
 ## Keputusan tertunda
 - Kebijakan retensi backup.
 - Kurikulum SD dan komponen nilai raport (pemilik belum punya contoh raport).
