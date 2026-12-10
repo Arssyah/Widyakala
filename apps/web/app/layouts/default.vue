@@ -5,7 +5,6 @@ const route = useRoute();
 
 const showHeader = computed(() => Boolean(user.value) && route.path !== '/login');
 const accentColor = computed(() => tenant.value.primaryColor || '#1d4ed8');
-const isAdminUser = computed(() => (user.value?.roles ?? []).includes('admin'));
 const profilePopoverRef = ref<HTMLElement | null>(null);
 const showPasswordDialog = ref(false);
 const showLogoutDialog = ref(false);
@@ -71,10 +70,10 @@ const userInitials = computed(() => {
       class="sticky top-0 z-30 border-b border-slate-200/90 bg-white/90 backdrop-blur-md"
     >
       <div class="flex w-full items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <div class="flex items-center gap-3 sm:gap-5">
+        <div class="flex min-w-0 flex-1 items-center gap-4 sm:gap-6">
           <NuxtLink
             to="/"
-            class="flex items-center gap-2.5 rounded-lg py-0.5 transition hover:opacity-85"
+            class="flex shrink-0 items-center gap-2.5 rounded-lg py-0.5 transition hover:opacity-85"
           >
             <img
               v-if="tenant.logoUrl"
@@ -97,47 +96,7 @@ const userInitials = computed(() => {
             </div>
           </NuxtLink>
 
-          <nav
-            v-if="!user?.mustChangePassword"
-            aria-label="Navigasi utama"
-            class="hidden items-center gap-1.5 sm:flex"
-          >
-            <NuxtLink
-              to="/"
-              class="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
-              :class="
-                route.path === '/'
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              "
-            >
-              Portal Aplikasi
-            </NuxtLink>
-            <NuxtLink
-              v-if="isAdminUser"
-              to="/academic"
-              class="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
-              :class="
-                route.path.startsWith('/academic')
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              "
-            >
-              Data Induk
-            </NuxtLink>
-            <NuxtLink
-              v-if="isAdminUser"
-              to="/admin/users"
-              class="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
-              :class="
-                route.path.startsWith('/admin')
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              "
-            >
-              Pengguna & Akses
-            </NuxtLink>
-          </nav>
+          <HeaderQuickSearch v-if="!user?.mustChangePassword" />
         </div>
 
         <div class="flex items-center">

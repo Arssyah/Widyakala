@@ -16,6 +16,8 @@ import { RoleAppAccess } from '../modules/access/entities/role-app-access.entity
 import { Role } from '../modules/access/entities/role.entity.js';
 import { UserAppAccess } from '../modules/access/entities/user-app-access.entity.js';
 import { UserRole } from '../modules/access/entities/user-role.entity.js';
+import { AttendanceExcuseFile } from '../modules/attendance/entities/attendance-excuse-file.entity.js';
+import { AttendanceRecord } from '../modules/attendance/entities/attendance-record.entity.js';
 import { AuditLog } from '../modules/audit/entities/audit-log.entity.js';
 import { AuthSession } from '../modules/auth/entities/auth-session.entity.js';
 import { ImportBatch } from '../modules/imports/entities/import-batch.entity.js';
@@ -66,6 +68,8 @@ export function buildDatabaseOptions(): DataSourceOptions {
       StudentGuardian,
       ClassStudent,
       ImportBatch,
+      AttendanceRecord,
+      AttendanceExcuseFile,
     ],
     migrations: [
       toPosixGlob(path.resolve(import.meta.dirname, '../database/migrations/*.js')),

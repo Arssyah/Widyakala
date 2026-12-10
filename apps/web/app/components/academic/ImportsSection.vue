@@ -11,6 +11,7 @@ const emit = defineEmits<{
   changed: [];
 }>();
 
+const toast = useToast();
 const entityType = ref<ImportEntityType>('students');
 const selectedFile = ref<File | null>(null);
 const fileInputRef = ref<HTMLInputElement | null>(null);
@@ -20,7 +21,6 @@ const batches = ref<ImportBatchItem[]>([]);
 const loadingPreview = ref(false);
 const committing = ref(false);
 const errorMessage = ref('');
-const successMessage = ref('');
 
 const ENTITY_LABELS: Record<ImportEntityType, string> = {
   students: 'Murid',
@@ -50,7 +50,6 @@ onMounted(() => {
 watch(entityType, () => {
   preview.value = null;
   errorMessage.value = '';
-  successMessage.value = '';
 });
 
 function handleFileChange(event: Event): void {
@@ -58,14 +57,12 @@ function handleFileChange(event: Event): void {
   selectedFile.value = input.files?.[0] ?? null;
   preview.value = null;
   errorMessage.value = '';
-  successMessage.value = '';
 }
 
 async function runPreview(): Promise<void> {
   if (!selectedFile.value) return;
   loadingPreview.value = true;
   errorMessage.value = '';
-  successMessage.value = '';
   try {
     const form = new FormData();
     form.append('file', selectedFile.value);
@@ -84,7 +81,6 @@ async function commitImport(): Promise<void> {
   if (!selectedFile.value || !preview.value || preview.value.validCount === 0) return;
   committing.value = true;
   errorMessage.value = '';
-  successMessage.value = '';
   try {
     const form = new FormData();
     form.append('file', selectedFile.value);
@@ -96,7 +92,6 @@ async function commitImport(): Promise<void> {
       body: form,
     });
     credentials.value = res.credentials;
-    successMessage.value = `Impor selesai: ${res.batch.createdRows} dibuat, ${res.batch.skippedRows} dilewati, ${res.batch.failedRows} gagal.`;
     preview.value = null;
     selectedFile.value = null;
     if (fileInputRef.value) {
@@ -104,6 +99,10 @@ async function commitImport(): Promise<void> {
     }
     await loadBatches();
     emit('changed');
+    toast.success(
+      'Impor CSV selesai',
+      `${res.batch.createdRows} dibuat, ${res.batch.skippedRows} dilewati, ${res.batch.failedRows} gagal.`,
+    );
   } catch (err) {
     errorMessage.value = extractApiErrorMessage(err, 'Gagal menyimpan data CSV.');
   } finally {
@@ -151,13 +150,6 @@ function downloadCredentialsCsv(): void {
         class="mt-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800"
       >
         {{ errorMessage }}
-      </div>
-      <div
-        v-if="successMessage"
-        role="status"
-        class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-800"
-      >
-        {{ successMessage }}
       </div>
 
       <div class="mt-4 grid gap-4 sm:grid-cols-12">

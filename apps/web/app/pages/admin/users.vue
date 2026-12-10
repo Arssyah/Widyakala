@@ -12,7 +12,21 @@ const { tenant } = useTenant();
 const { user: currentUser } = useAuth();
 const toast = useToast();
 
-const activeTab = ref<'users' | 'roles' | 'school'>('users');
+const route = useRoute();
+const activeTab = ref<'users' | 'roles' | 'school'>(
+  route.query.tab === 'roles' || route.query.tab === 'school' || route.query.tab === 'users'
+    ? route.query.tab
+    : 'users',
+);
+
+watch(
+  () => route.query.tab,
+  (next) => {
+    if (next === 'users' || next === 'roles' || next === 'school') {
+      activeTab.value = next;
+    }
+  },
+);
 const searchQuery = ref('');
 const statusFilter = ref<'all' | 'active' | 'inactive'>('all');
 const users = ref<UserSummary[]>([]);

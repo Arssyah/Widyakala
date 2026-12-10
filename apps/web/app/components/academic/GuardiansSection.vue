@@ -15,6 +15,7 @@ const emit = defineEmits<{
   changed: [];
 }>();
 
+const toast = useToast();
 const fullName = ref('');
 const phone = ref('');
 const initialStudentId = ref('');
@@ -52,6 +53,10 @@ async function createGuardian(): Promise<void> {
     phone.value = '';
     initialStudentId.value = '';
     emit('changed');
+    toast.success(
+      'Wali murid ditambahkan',
+      `${res.guardian.fullName} (${res.guardian.loginId}) berhasil dibuat.`,
+    );
   } catch (err) {
     errorMessage.value = extractApiErrorMessage(err, 'Gagal membuat akun wali.');
   } finally {
@@ -73,6 +78,7 @@ async function linkStudent(): Promise<void> {
     });
     linkStudentId.value = '';
     emit('changed');
+    toast.success('Relasi wali dihubungkan', 'Murid berhasil dihubungkan ke akun wali.');
   } catch (err) {
     errorMessage.value = extractApiErrorMessage(err, 'Gagal menghubungkan wali.');
   }
@@ -85,6 +91,7 @@ async function unlinkStudent(studentId: string, guardianId: string): Promise<voi
       method: 'DELETE',
     });
     emit('changed');
+    toast.success('Relasi wali diputus', 'Hubungan murid dan wali berhasil dilepas.');
   } catch (err) {
     errorMessage.value = extractApiErrorMessage(err, 'Gagal memutus hubungan wali.');
   }
@@ -100,6 +107,10 @@ async function resetAndPrintCard(guardianId: string): Promise<void> {
       method: 'POST',
     });
     activeCard.value = res;
+    toast.success(
+      'Kartu akun direset',
+      `Password sementara baru untuk ${res.guardian.fullName} siap dicetak.`,
+    );
   } catch (err) {
     errorMessage.value = extractApiErrorMessage(err, 'Gagal mereset kartu akun wali.');
   }

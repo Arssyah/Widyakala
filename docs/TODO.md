@@ -30,5 +30,9 @@
 - [x] Tahap 1B — Data murid, guru, wali (`W-XXXXXX`), relasi `student_guardians`, penempatan `class_students`, dan kartu akun wali
 - [x] Tahap 1C — Impor CSV data induk (`imports` schema + endpoint template/pratinjau/simpan/riwayat + UI tab Impor CSV & unduh kredensial)
 
+## Tahap 2: Absensi & Raport
+- [x] Tahap 2A — Absensi harian (`attendance.attendance_records`, `attendance_excuse_files`), hitung batas 3 hari sekolah (Senin–Jumat inklusif hari pertama), unggah & verifikasi surat sakit/izin, dan rekap kelas (`/attendance`)
+- [ ] Tahap 2B — Raport (KKM per mapel/tingkat, periode tengah & akhir semester, input nilai, peringkat per kelas & per tingkat dengan pemisah alpa, finalisasi snapshot, dan cetak raport)
+
 ## Berikutnya
-- Tahap 2: absensi harian + surat izin digital dan raport (KKM, nilai tengah/akhir semester, peringkat, cetak raport). Lihat `SPEC.md`.
+- Tahap 2B: raport digital & peringkat. Lihat `SPEC.md`.

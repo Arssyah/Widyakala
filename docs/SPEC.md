@@ -181,5 +181,5 @@ kebutuhan sekolah pertama (misalnya halaman publik dimajukan).
 
 ## 8. Pertanyaan terbuka
 
-1. Kurikulum SD (KKM atau istilah lain) dan komponen nilai raport.
-2. Cara hitung 3 hari (kalender atau hari sekolah) dan ukuran aktivitas perpustakaan sebagai pemisah.
+1. Kurikulum SD yang dipakai (format raport awal disepakati generik dulu dan disesuaikan nanti setelah ada contoh raport resmi).
+2. Ukuran aktivitas perpustakaan sebagai pemisah peringkat tahap 4 (cara hitung batas surat sakit/izin sudah ditetapkan **[FAKTA]**: 3 hari sekolah Senin–Jumat, inklusif hari pertama sakit/izin).

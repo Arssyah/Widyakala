@@ -13,11 +13,45 @@ import { extractApiErrorMessage } from '~/types/auth';
 useHead({ title: 'Data Induk Akademik' });
 
 const { user } = useAuth();
+const route = useRoute();
 const canEdit = computed(() => (user.value?.roles ?? []).includes('admin'));
 
-const activeTab = ref<
-  'years' | 'subjects' | 'classes' | 'students' | 'teachers' | 'guardians' | 'imports'
->('years');
+type AcademicTab =
+  | 'years'
+  | 'subjects'
+  | 'classes'
+  | 'students'
+  | 'teachers'
+  | 'guardians'
+  | 'imports';
+
+const VALID_TABS: readonly AcademicTab[] = [
+  'years',
+  'subjects',
+  'classes',
+  'students',
+  'teachers',
+  'guardians',
+  'imports',
+];
+
+function resolveTab(raw: unknown): AcademicTab {
+  if (typeof raw === 'string' && VALID_TABS.includes(raw as AcademicTab)) {
+    return raw as AcademicTab;
+  }
+  return 'years';
+}
+
+const activeTab = ref<AcademicTab>(resolveTab(route.query.tab));
+
+watch(
+  () => route.query.tab,
+  (next) => {
+    if (next !== undefined) {
+      activeTab.value = resolveTab(next);
+    }
+  },
+);
 const years = ref<AcademicYearItem[]>([]);
 const subjects = ref<SubjectItem[]>([]);
 const classes = ref<SchoolClassItem[]>([]);

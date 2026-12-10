@@ -60,7 +60,7 @@ export async function seedAccessBaseline(dataSource: DataSource): Promise<void> 
   }
 
   const adminRole = await roleRepo.findOneBy({ code: 'admin' });
-  for (const appCode of ['admin-users', 'academic']) {
+  for (const appCode of ['admin-users', 'academic', 'attendance']) {
     if (!enabledSet.has(appCode)) {
       continue;
     }

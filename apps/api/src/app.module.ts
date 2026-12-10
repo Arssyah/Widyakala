@@ -10,6 +10,7 @@ import { resolveEnvFilePath } from './config/env.js';
 import tenantConfig from './config/tenant.config.js';
 import { AcademicModule } from './modules/academic/academic.module.js';
 import { AccessModule } from './modules/access/access.module.js';
+import { AttendanceModule } from './modules/attendance/attendance.module.js';
 import { AuditModule } from './modules/audit/audit.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { HealthModule } from './modules/health/health.module.js';
@@ -49,6 +50,7 @@ import { UsersModule } from './modules/users/users.module.js';
     UsersModule,
     AcademicModule,
     ImportsModule,
+    AttendanceModule,
     TenantModule,
     HealthModule,
   ],

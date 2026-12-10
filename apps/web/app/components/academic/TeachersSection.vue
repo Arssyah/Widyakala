@@ -11,6 +11,7 @@ const emit = defineEmits<{
   changed: [];
 }>();
 
+const toast = useToast();
 const loginId = ref('');
 const fullName = ref('');
 const submitting = ref(false);
@@ -43,6 +44,10 @@ async function createTeacher(): Promise<void> {
     loginId.value = '';
     fullName.value = '';
     emit('changed');
+    toast.success(
+      'Guru ditambahkan',
+      `${res.teacher.fullName} (${res.teacher.loginId}) berhasil dibuat.`,
+    );
   } catch (err) {
     errorMessage.value = extractApiErrorMessage(err, 'Gagal menambah guru.');
   } finally {

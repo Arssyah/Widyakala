@@ -69,7 +69,7 @@ const greetingText = computed(() => {
   return 'Selamat malam';
 });
 
-const READY_MODULE_ROUTES = new Set(['admin-users', 'academic']);
+const READY_MODULE_ROUTES = new Set(['admin-users', 'academic', 'attendance']);
 
 function appRoute(code: string): string | null {
   return READY_MODULE_ROUTES.has(code) ? APP_ROUTES[code]?.path ?? null : null;

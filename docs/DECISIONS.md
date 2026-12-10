@@ -203,6 +203,13 @@ dan tandai entri lama sebagai "digantikan oleh D-xxx".
 - **Keputusan**: Menambah schema PostgreSQL `imports` dengan tabel `import_batches` (migration `CreateImportsSchema1765344000000`) untuk mencatat setiap riwayat impor CSV (`students`, `teachers`, `guardians`), jumlah baris dibuat/dilewati/gagal, serta `error_report` JSONB. Impor memakai alur dua langkah (pratinjau + validasi lalu simpan), bersifat idempoten untuk baris duplikat (melewati NIS/ID yang sudah ada), dan mengembalikan daftar kredensial sementara akun baru untuk diunduh admin.
 - **Alasan**: Memenuhi kebutuhan cadangan input massal dari spreadsheet (`SPEC.md` 5.5) secara aman, teraudit, dan dapat diulang tanpa menggandakan akun.
 
+## D-028 (2026-12-10): Aturan 3 hari sekolah untuk surat sakit/izin, format raport awal, dan schema `attendance` (Tahap 2A)
+- **Keputusan**:
+  1. Batas unggah surat sakit/izin ditetapkan **3 hari sekolah (Senin–Jumat)** dihitung inklusif dari hari pertama sakit/izin (contoh: sakit hari Jumat → batas unggah hari Selasa).
+  2. Komponen raport SD awal memakai format generik (KKM, nilai angka tengah semester, nilai angka akhir semester, catatan wali kelas, rekap absensi, serta peringkat per kelas dan per tingkat) dan dapat disesuaikan saat contoh raport resmi tersedia.
+  3. Menambah schema PostgreSQL `attendance` dengan tabel `attendance_records` dan `attendance_excuse_files` (migration `CreateAttendanceSchema1765347600000`). File lampiran surat disimpan di volume non-publik (`data/excuses/`, tidak masuk git) dan hanya diakses lewat endpoint terautentikasi.
+- **Alasan**: Menghindari kewajiban unggah surat di hari libur akhir pekan, menjaga kerahasiaan dokumen medis/izin anak, dan membuka jalan bagi tahap 2B (raport) yang memakai rekap alpa dari modul absensi.
+
 ## Keputusan tertunda
 - Kebijakan retensi backup.
 - Kurikulum SD dan komponen nilai raport (pemilik belum punya contoh raport).
