@@ -8,7 +8,8 @@
   "enabledApps": [
     "admin-users",
     "academic",
-    "attendance"
+    "attendance",
+    "report-card"
   ],
   "reportCard": {
     "academicTermSystem": "semester",

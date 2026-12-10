@@ -210,6 +210,13 @@ dan tandai entri lama sebagai "digantikan oleh D-xxx".
   3. Menambah schema PostgreSQL `attendance` dengan tabel `attendance_records` dan `attendance_excuse_files` (migration `CreateAttendanceSchema1765347600000`). File lampiran surat disimpan di volume non-publik (`data/excuses/`, tidak masuk git) dan hanya diakses lewat endpoint terautentikasi.
 - **Alasan**: Menghindari kewajiban unggah surat di hari libur akhir pekan, menjaga kerahasiaan dokumen medis/izin anak, dan membuka jalan bagi tahap 2B (raport) yang memakai rekap alpa dari modul absensi.
 
+## D-029 (2026-12-10): Skema Raport Digital, KKM, Peringkat, dan Snapshot Final (Tahap 2B)
+- **Keputusan**: Menambah schema PostgreSQL `report_card` dengan tabel `subject_kkm`, `grading_periods`, `grade_entries`, dan `report_cards` (migration `CreateReportCardSchema1765351200000`).
+  1. KKM wajib diatur per mapel/tingkat/tahun ajaran sebelum nilai dapat diinput.
+  2. Peringkat dihitung berdasarkan total nilai (tertinggi lebih baik) dengan pemisah jumlah `alpa` dari modul `attendance` (terkecil lebih baik), terpisah untuk peringkat per kelas dan peringkat per tingkat (gabungan kelas paralel pada tingkat yang sama, tidak dicampur antar tingkat).
+  3. Finalisasi raport menyimpan `snapshot` JSONB (nilai, KKM, rekap absensi, catatan wali, peringkat) agar raport cetak tidak berubah jika data induk berubah di kemudian hari.
+- **Alasan**: Menegakkan aturan bisnis raport (`SPEC.md` 5.3) di backend sekaligus menjaga integritas arsip raport per periode tengah dan akhir semester.
+
 ## Keputusan tertunda
 - Kebijakan retensi backup.
 - Kurikulum SD dan komponen nilai raport (pemilik belum punya contoh raport).

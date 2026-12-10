@@ -21,6 +21,10 @@ import { AttendanceRecord } from '../modules/attendance/entities/attendance-reco
 import { AuditLog } from '../modules/audit/entities/audit-log.entity.js';
 import { AuthSession } from '../modules/auth/entities/auth-session.entity.js';
 import { ImportBatch } from '../modules/imports/entities/import-batch.entity.js';
+import { GradeEntry } from '../modules/report-card/entities/grade-entry.entity.js';
+import { GradingPeriod } from '../modules/report-card/entities/grading-period.entity.js';
+import { ReportCard } from '../modules/report-card/entities/report-card.entity.js';
+import { SubjectKkm } from '../modules/report-card/entities/subject-kkm.entity.js';
 import { User } from '../modules/users/entities/user.entity.js';
 import { loadRootEnv, requireEnv } from './env.js';
 
@@ -70,6 +74,10 @@ export function buildDatabaseOptions(): DataSourceOptions {
       ImportBatch,
       AttendanceRecord,
       AttendanceExcuseFile,
+      SubjectKkm,
+      GradingPeriod,
+      GradeEntry,
+      ReportCard,
     ],
     migrations: [
       toPosixGlob(path.resolve(import.meta.dirname, '../database/migrations/*.js')),
