@@ -55,7 +55,8 @@ export class AuthController {
       httpOnly: true,
       secure: authConfig.cookieSecure,
       sameSite: 'lax',
-      path: '/api/v1',
+      // Use `/` so the browser sends the httpOnly cookie on Nuxt SSR page refreshes.
+      path: '/',
       maxAge: authConfig.jwtAccessTtlSeconds * 1000,
     };
   }
@@ -90,6 +91,12 @@ export class AuthController {
 
   private clearAuthCookies(response: Response): void {
     const authConfig = this.getAuthConfig();
+    response.clearCookie(ACCESS_TOKEN_COOKIE, {
+      httpOnly: true,
+      secure: authConfig.cookieSecure,
+      sameSite: 'lax',
+      path: '/',
+    });
     response.clearCookie(ACCESS_TOKEN_COOKIE, {
       httpOnly: true,
       secure: authConfig.cookieSecure,

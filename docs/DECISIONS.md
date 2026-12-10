@@ -176,6 +176,20 @@ dan tandai entri lama sebagai "digantikan oleh D-xxx".
 - **Keputusan**: Mengubah nama proyek/monorepo dari `school-app` menjadi **`widyakala`** (`@widyakala/api`, `@widyakala/web`, Docker Compose `name: widyakala`, image `widyakala-api` / `widyakala-web`).
 - **Alasan**: Menghindari bentrok nama dengan aplikasi sekolah yang sudah beredar di web dan memberi identitas merek yang khas untuk sistem pendidikan Indonesia.
 
+## D-024 (2026-12-10): Struktur Data Induk Tahap 1A dan aturan semester/wali/murid
+- **Keputusan**:
+  1. Tahap 1A membuat schema PostgreSQL `academic` dengan tabel `academic_years`, `semesters`, `subjects`, `classes`, dan `class_subjects` (migration `CreateAcademicStructure1765333200000`).
+  2. Sistem memakai **2 semester per tahun ajaran** (`Ganjil` dan `Genap`, dibuat otomatis saat tahun ajaran dibuat), dan pada satu waktu maksimal hanya **1 tahun ajaran** dan **1 semester** yang aktif (ditegakkan dengan *partial unique index* di PostgreSQL).
+  3. Format `login_id` wali murid ditetapkan acak unik `W-XXXXXX` (tidak diturunkan dari NIS murid), dan data `students` tetap minimal (`birth_date`, `gender` opsional).
+- **Alasan**: Menjamin konsistensi periode aktif di database, melindungi privasi murid, dan menghindari prediksi urutan nomor induk wali.
+
+## D-025 (2026-12-10): Batas ubah password mandiri 3 kali dan login tidak peka huruf besar/kecil
+- **Keputusan**:
+  1. Menambah kolom `password_change_count integer NOT NULL DEFAULT 0` pada `core.users` (migration `AddPasswordChangeCountToUsers1765336800000`).
+  2. Ubah password mandiri oleh pengguna dibatasi maksimal **3 kali** (ditegakkan di backend `AuthService.changePassword`). Ganti password wajib awal (`must_change_password = true`) tidak mengurangi kuota, dan reset password oleh admin mengatur ulang kuota menjadi `0`.
+  3. Pencarian `login_id` saat login bersifat *case-insensitive* (`LOWER(login_id)`) agar input huruf kapital pada formulir login tetap cocok dengan akun yang ada.
+- **Alasan**: Mencegah penyalahgunaan perubahan password berulang oleh pengguna, tetap memungkinkan pemulihan oleh admin, dan mendukung input ID login huruf kapital tanpa memutus akun yang sudah terdaftar.
+
 ## Keputusan tertunda
 - Kebijakan retensi backup.
 - Kurikulum SD dan komponen nilai raport (pemilik belum punya contoh raport).

@@ -11,7 +11,7 @@ useHead({ title: 'Manajemen Pengguna & Akses' });
 const { tenant } = useTenant();
 const { user: currentUser } = useAuth();
 
-const activeTab = ref<'users' | 'roles'>('users');
+const activeTab = ref<'users' | 'roles' | 'school'>('users');
 const searchQuery = ref('');
 const statusFilter = ref<'all' | 'active' | 'inactive'>('all');
 const users = ref<UserSummary[]>([]);
@@ -91,16 +91,25 @@ async function handleUserCreated(payload: {
     temporaryPassword: payload.temporaryPassword,
   };
   await loadData();
+  useToast().success(
+    'Pengguna dibuat',
+    `Akun ${payload.user.fullName} (${payload.user.loginId}) berhasil dibuat.`,
+  );
 }
 
 async function toggleUserStatus(target: UserSummary): Promise<void> {
   actionError.value = '';
+  const nextActive = !target.isActive;
   try {
     await $fetch(`/api/v1/users/${target.id}/status`, {
       method: 'PATCH',
-      body: { isActive: !target.isActive },
+      body: { isActive: nextActive },
     });
     await loadData();
+    useToast().success(
+      'Status pengguna diperbarui',
+      `${target.fullName} kini berstatus ${nextActive ? 'aktif' : 'nonaktif'}.`,
+    );
   } catch (err) {
     actionError.value = extractApiErrorMessage(err, 'Gagal mengubah status pengguna.');
   }
@@ -120,6 +129,10 @@ async function handleResetPassword(target: UserSummary): Promise<void> {
       temporaryPassword: res.temporaryPassword,
     };
     await loadData();
+    useToast().success(
+      'Password direset',
+      `Password sementara baru untuk ${res.user.fullName} siap disalin.`,
+    );
   } catch (err) {
     actionError.value = extractApiErrorMessage(err, 'Gagal mereset password pengguna.');
   }
@@ -138,6 +151,10 @@ async function toggleRoleApp(role: RoleWithApps, appId: string): Promise<void> {
       body: { appIds: nextAppIds },
     });
     role.appIds = nextAppIds;
+    useToast().success(
+      'Akses peran disimpan',
+      `Hak akses aplikasi untuk peran ${role.name} diperbarui.`,
+    );
   } catch (err) {
     actionError.value = extractApiErrorMessage(err, 'Gagal memperbarui akses peran.');
   }
@@ -146,6 +163,10 @@ async function toggleRoleApp(role: RoleWithApps, appId: string): Promise<void> {
 async function handleAccessSaved(): Promise<void> {
   editingAccessUser.value = null;
   await loadData();
+  useToast().success(
+    'Akses pengguna disimpan',
+    'Perubahan pengecualian akses pengguna telah diterapkan.',
+  );
 }
 </script>
 
@@ -208,32 +229,32 @@ async function handleAccessSaved(): Promise<void> {
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-2xs">
+        <div class="ui-tabs" role="group" aria-label="Bagian administrasi sistem">
           <button
             type="button"
             :aria-pressed="activeTab === 'users'"
-            class="min-h-9 rounded-lg px-4 py-1.5 text-xs font-semibold transition"
-            :class="
-              activeTab === 'users'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900'
-            "
+            class="ui-tab"
             @click="activeTab = 'users'"
           >
-            Daftar Pengguna ({{ users.length }})
+            <span>Daftar Pengguna</span>
+            <span class="ui-tab-count">{{ users.length }}</span>
           </button>
           <button
             type="button"
             :aria-pressed="activeTab === 'roles'"
-            class="min-h-9 rounded-lg px-4 py-1.5 text-xs font-semibold transition"
-            :class="
-              activeTab === 'roles'
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-600 hover:text-slate-900'
-            "
+            class="ui-tab"
             @click="activeTab = 'roles'"
           >
-            Matriks Akses Peran
+            <span>Matriks Akses Peran</span>
+            <span class="ui-tab-count">{{ roles.length }}</span>
+          </button>
+          <button
+            type="button"
+            :aria-pressed="activeTab === 'school'"
+            class="ui-tab"
+            @click="activeTab = 'school'"
+          >
+            <span>Identitas Sekolah</span>
           </button>
         </div>
 
@@ -244,13 +265,14 @@ async function handleAccessSaved(): Promise<void> {
             v-model="searchQuery"
             type="search"
             placeholder="Cari nama, ID login, peran..."
-            class="min-h-9 w-56 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
+            class="ui-input min-h-9 w-56 text-xs"
           />
           <label for="status-filter" class="sr-only">Filter status</label>
           <select
             id="status-filter"
             v-model="statusFilter"
-            class="min-h-9 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700"
+            name="statusFilter"
+            class="ui-select ui-select-sm w-auto min-w-32"
           >
             <option value="all">Semua Status</option>
             <option value="active">Aktif</option>
@@ -366,6 +388,8 @@ async function handleAccessSaved(): Promise<void> {
           </tbody>
         </table>
       </div>
+
+      <AdminSchoolIdentitySection v-else-if="activeTab === 'school'" />
 
       <div
         v-else

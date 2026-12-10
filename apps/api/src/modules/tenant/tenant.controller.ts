@@ -1,70 +1,84 @@
-import { createReadStream, existsSync } from 'node:fs';
-import path from 'node:path';
+import { createReadStream } from 'node:fs';
 import {
+  Body,
   Controller,
   Get,
   Header,
   NotFoundException,
+  Patch,
+  Post,
   Res,
   StreamableFile,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { SkipThrottle } from '@nestjs/throttler';
 import type { Response } from 'express';
-import type { TenantConfig } from '../../config/tenant.config.js';
-
-export interface PublicTenantView {
-  code: string;
-  name: string;
-  levelCode: string;
-  primaryColor: string;
-  logoUrl: string | null;
-}
-
-const MIME_BY_EXT: Record<string, string> = {
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-};
+import { RequireRoles } from '../access/decorators/require-roles.decorator.js';
+import { RolesGuard } from '../access/guards/roles.guard.js';
+import type { AuthenticatedUser } from '../auth/auth.types.js';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { UpdateTenantDto } from './dto/update-tenant.dto.js';
+import {
+  type PublicTenantView,
+  TenantService,
+  type UploadedLogoFile,
+} from './tenant.service.js';
 
 @SkipThrottle()
 @Controller('tenant')
 export class TenantController {
-  constructor(private readonly configService: ConfigService) {}
-
-  private getTenantConfig(): TenantConfig {
-    const config = this.configService.get<TenantConfig>('tenant');
-    if (!config) {
-      throw new Error('Tenant configuration is missing');
-    }
-    return config;
-  }
+  constructor(private readonly tenantService: TenantService) {}
 
   @Get()
   getPublicTenant(): PublicTenantView {
-    const tenant = this.getTenantConfig();
-    return {
-      code: tenant.code,
-      name: tenant.name,
-      levelCode: tenant.levelCode,
-      primaryColor: tenant.primaryColor,
-      logoUrl: tenant.logoFilePath ? '/api/v1/tenant/logo' : null,
-    };
+    return this.tenantService.getPublicTenant();
   }
 
   @Get('logo')
   @Header('Cache-Control', 'public, max-age=300')
   getLogo(@Res({ passthrough: true }) response: Response): StreamableFile {
-    const tenant = this.getTenantConfig();
-    if (!tenant.logoFilePath || !existsSync(tenant.logoFilePath)) {
+    const logo = this.tenantService.getLogoFile();
+    if (!logo) {
       throw new NotFoundException('Logo sekolah belum dikonfigurasi');
     }
 
-    const ext = path.extname(tenant.logoFilePath).toLowerCase();
-    const contentType = MIME_BY_EXT[ext] ?? 'application/octet-stream';
-    response.setHeader('Content-Type', contentType);
-    return new StreamableFile(createReadStream(tenant.logoFilePath));
+    response.setHeader('Content-Type', logo.contentType);
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    if (logo.isSvg) {
+      response.setHeader(
+        'Content-Security-Policy',
+        "default-src 'none'; sandbox",
+      );
+    }
+    return new StreamableFile(createReadStream(logo.filePath));
+  }
+
+  @Patch()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @RequireRoles('admin')
+  async updateIdentity(
+    @Body() dto: UpdateTenantDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ): Promise<PublicTenantView> {
+    return this.tenantService.updateIdentity(dto, actor.id);
+  }
+
+  @Post('logo')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @RequireRoles('admin')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 2 * 1024 * 1024 },
+    }),
+  )
+  async uploadLogo(
+    @UploadedFile() file: UploadedLogoFile | undefined,
+    @CurrentUser() actor: AuthenticatedUser,
+  ): Promise<PublicTenantView> {
+    return this.tenantService.updateLogo(file, actor.id);
   }
 }

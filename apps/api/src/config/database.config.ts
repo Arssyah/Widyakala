@@ -1,6 +1,11 @@
 import path from 'node:path';
 import { registerAs } from '@nestjs/config';
 import type { DataSourceOptions } from 'typeorm';
+import { AcademicYear } from '../modules/academic/entities/academic-year.entity.js';
+import { ClassSubject } from '../modules/academic/entities/class-subject.entity.js';
+import { SchoolClass } from '../modules/academic/entities/school-class.entity.js';
+import { Semester } from '../modules/academic/entities/semester.entity.js';
+import { Subject } from '../modules/academic/entities/subject.entity.js';
 import { AppItem } from '../modules/access/entities/app.entity.js';
 import { RoleAppAccess } from '../modules/access/entities/role-app-access.entity.js';
 import { Role } from '../modules/access/entities/role.entity.js';
@@ -44,6 +49,11 @@ export function buildDatabaseOptions(): DataSourceOptions {
       AppItem,
       RoleAppAccess,
       UserAppAccess,
+      AcademicYear,
+      Semester,
+      Subject,
+      SchoolClass,
+      ClassSubject,
     ],
     migrations: [
       toPosixGlob(path.resolve(import.meta.dirname, '../database/migrations/*.js')),

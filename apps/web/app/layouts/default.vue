@@ -6,6 +6,35 @@ const route = useRoute();
 const showHeader = computed(() => Boolean(user.value) && route.path !== '/login');
 const accentColor = computed(() => tenant.value.primaryColor || '#1d4ed8');
 const isAdminUser = computed(() => (user.value?.roles ?? []).includes('admin'));
+const profilePopoverRef = ref<HTMLElement | null>(null);
+const showPasswordDialog = ref(false);
+const showLogoutDialog = ref(false);
+
+const remainingPasswordChanges = computed(() => {
+  const max = user.value?.maxPasswordChanges ?? 3;
+  const used = user.value?.passwordChangeCount ?? 0;
+  return Math.max(0, max - used);
+});
+
+function closeProfilePopover(): void {
+  const el = profilePopoverRef.value as (HTMLElement & { hidePopover?: () => void }) | null;
+  el?.hidePopover?.();
+}
+
+function openPasswordDialog(): void {
+  closeProfilePopover();
+  showPasswordDialog.value = true;
+}
+
+function handleLogout(): void {
+  closeProfilePopover();
+  showLogoutDialog.value = true;
+}
+
+async function confirmLogout(): Promise<void> {
+  showLogoutDialog.value = false;
+  await logout();
+}
 
 const ROLE_LABELS: Record<string, string> = {
   admin: 'Admin',
@@ -41,7 +70,7 @@ const userInitials = computed(() => {
       v-if="showHeader"
       class="sticky top-0 z-30 border-b border-slate-200/90 bg-white/90 backdrop-blur-md"
     >
-      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div class="flex w-full items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <div class="flex items-center gap-3 sm:gap-5">
           <NuxtLink
             to="/"
@@ -86,6 +115,18 @@ const userInitials = computed(() => {
             </NuxtLink>
             <NuxtLink
               v-if="isAdminUser"
+              to="/academic"
+              class="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
+              :class="
+                route.path.startsWith('/academic')
+                  ? 'bg-slate-900 text-white'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              "
+            >
+              Data Induk
+            </NuxtLink>
+            <NuxtLink
+              v-if="isAdminUser"
               to="/admin/users"
               class="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
               :class="
@@ -99,33 +140,25 @@ const userInitials = computed(() => {
           </nav>
         </div>
 
-        <div class="flex items-center gap-3">
-          <div class="flex items-center gap-2.5">
+        <div class="flex items-center">
+          <button
+            type="button"
+            popovertarget="profile-menu-popover"
+            class="inline-flex min-h-10 items-center gap-2.5 rounded-xl border border-slate-200 bg-white py-1.5 pr-3 pl-2 text-left shadow-2xs transition hover:border-slate-300 hover:bg-slate-50"
+          >
             <span
               aria-hidden="true"
-              class="hidden h-8 w-8 items-center justify-center rounded-full text-xs font-bold sm:inline-flex"
+              class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold"
               style="background-color: var(--brand-tint); color: var(--brand-primary)"
             >
               {{ userInitials }}
             </span>
-            <div class="text-right">
-              <p class="text-sm font-semibold leading-tight text-slate-900">
-                {{ user?.fullName }}
-              </p>
-              <p class="text-xs text-slate-500">
-                <span class="font-mono">{{ user?.loginId }}</span> · {{ roleLabelText }}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-            @click="logout"
-          >
+            <span class="font-mono text-xs font-bold uppercase tracking-wide text-slate-900">
+              {{ user?.loginId }}
+            </span>
             <svg
               aria-hidden="true"
-              class="h-3.5 w-3.5"
+              class="h-3.5 w-3.5 text-slate-500"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -133,18 +166,106 @@ const userInitials = computed(() => {
               stroke-linecap="round"
               stroke-linejoin="round"
             >
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" x2="9" y1="12" y2="12" />
+              <path d="m6 9 6 6 6-6" />
             </svg>
-            <span>Keluar</span>
           </button>
+
+          <div
+            id="profile-menu-popover"
+            ref="profilePopoverRef"
+            popover="auto"
+            class="ui-profile-popover"
+          >
+            <div class="border-b border-slate-100 p-4">
+              <p class="text-sm font-bold text-slate-900">{{ user?.fullName }}</p>
+              <p class="mt-0.5 font-mono text-xs uppercase text-slate-500">
+                {{ user?.loginId }}
+              </p>
+              <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                <span
+                  class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                  style="background-color: var(--brand-tint); color: var(--brand-primary)"
+                >
+                  {{ roleLabelText }}
+                </span>
+              </div>
+            </div>
+
+            <div class="space-y-1 p-2">
+              <button
+                v-if="!user?.mustChangePassword"
+                type="button"
+                class="flex min-h-9 w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
+                @click="openPasswordDialog"
+              >
+                <span class="inline-flex items-center gap-2">
+                  <svg
+                    aria-hidden="true"
+                    class="h-4 w-4 text-slate-500"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                  <span>Ubah Password</span>
+                </span>
+                <span
+                  class="tabular-nums rounded-full px-2 py-0.5 text-[10px] font-bold"
+                  :class="
+                    remainingPasswordChanges > 0
+                      ? 'bg-slate-100 text-slate-600'
+                      : 'bg-amber-100 text-amber-800'
+                  "
+                >
+                  {{ user?.passwordChangeCount ?? 0 }}/{{ user?.maxPasswordChanges ?? 3 }}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="flex min-h-9 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-red-700 transition hover:bg-red-50"
+                @click="handleLogout"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" x2="9" y1="12" y2="12" />
+                </svg>
+                <span>Keluar</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </header>
 
-    <main class="mx-auto max-w-6xl px-4 py-7 sm:px-6">
+    <main class="w-full px-4 py-6 sm:px-6 lg:px-8">
       <slot />
     </main>
+
+    <ProfileChangePasswordDialog
+      v-if="showPasswordDialog"
+      @close="showPasswordDialog = false"
+    />
+
+    <LogoutConfirmDialog
+      v-if="showLogoutDialog"
+      @cancel="showLogoutDialog = false"
+      @confirm="confirmLogout"
+    />
   </div>
 </template>

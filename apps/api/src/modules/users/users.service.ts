@@ -209,6 +209,7 @@ export class UsersService {
       type: argon2.argon2id,
     });
     user.mustChangePassword = true;
+    user.passwordChangeCount = 0;
     user.failedLoginAttempts = 0;
     user.lockedUntil = null;
     await this.userRepo.save(user);

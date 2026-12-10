@@ -32,7 +32,7 @@ services:
       SEED_ADMIN_FULL_NAME: ${SEED_ADMIN_FULL_NAME:-Administrator Sekolah}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD}
     volumes:
-      - ../tenants:/app/infra/tenants:ro
+      - ../tenants:/app/infra/tenants
       - archive_data:/app/data/archives
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]

@@ -10,6 +10,7 @@ export interface TenantReportCardConfig {
 
 export interface TenantConfig {
   code: string;
+  tenantDir: string;
   name: string;
   levelCode: string;
   domain: string;
@@ -112,6 +113,7 @@ export function loadTenantConfig(): TenantConfig {
 
   return {
     code: typeof raw.code === 'string' && raw.code.trim() ? raw.code.trim() : tenantCode,
+    tenantDir,
     name,
     levelCode,
     domain,

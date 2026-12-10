@@ -19,12 +19,16 @@ export interface AuthenticatedUser {
   mustChangePassword: boolean;
 }
 
+export const MAX_SELF_PASSWORD_CHANGES = 3;
+
 export interface PublicUserView {
   id: string;
   loginId: string;
   userType: UserType;
   fullName: string;
   mustChangePassword: boolean;
+  passwordChangeCount: number;
+  maxPasswordChanges: number;
   roles: string[];
 }
 

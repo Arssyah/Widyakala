@@ -1,12 +1,13 @@
 {
   "code": "example-sd",
-  "name": "SD Contoh",
+  "name": "SD PELITA HARAPAN JAYA",
   "levelCode": "SD",
   "domain": "localhost",
   "primaryColor": "#1d4ed8",
   "logoFile": "logo.svg",
   "enabledApps": [
-    "admin-users"
+    "admin-users",
+    "academic"
   ],
   "reportCard": {
     "academicTermSystem": "semester",

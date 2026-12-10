@@ -60,17 +60,21 @@ export async function seedAccessBaseline(dataSource: DataSource): Promise<void> 
   }
 
   const adminRole = await roleRepo.findOneBy({ code: 'admin' });
-  const adminUsersApp = await appRepo.findOneBy({ code: 'admin-users' });
-
-  if (adminRole && adminUsersApp) {
-    const existingLink = await roleAppRepo.findOneBy({
-      roleId: adminRole.id,
-      appId: adminUsersApp.id,
-    });
-    if (!existingLink) {
-      await roleAppRepo.save(
-        roleAppRepo.create({ roleId: adminRole.id, appId: adminUsersApp.id }),
-      );
+  for (const appCode of ['admin-users', 'academic']) {
+    if (!enabledSet.has(appCode)) {
+      continue;
+    }
+    const app = await appRepo.findOneBy({ code: appCode });
+    if (adminRole && app) {
+      const existingLink = await roleAppRepo.findOneBy({
+        roleId: adminRole.id,
+        appId: app.id,
+      });
+      if (!existingLink) {
+        await roleAppRepo.save(
+          roleAppRepo.create({ roleId: adminRole.id, appId: app.id }),
+        );
+      }
     }
   }
 }

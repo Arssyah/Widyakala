@@ -199,7 +199,7 @@ salah satu peran pengguna **atau** `user_app_access.is_allowed = true`), kecuali
 
 ```sql
 academic_years (id uuid pk, name text, starts_on date, ends_on date, is_active boolean)
-semesters      (id uuid pk, academic_year_id fk, name text, is_active boolean)   -- [ASUMSI] sistem semester
+semesters      (id uuid pk, academic_year_id fk, name text, is_active boolean)   -- [FAKTA] 2 semester (Ganjil/Genap), maks 1 aktif
 
 classes (
   id uuid pk, academic_year_id fk, name text,

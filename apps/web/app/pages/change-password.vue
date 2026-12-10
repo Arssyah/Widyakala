@@ -5,6 +5,7 @@ useHead({ title: 'Ganti Password Wajib' });
 
 const { tenant } = useTenant();
 const { changePassword } = useAuth();
+const toast = useToast();
 
 const currentPassword = ref('');
 const newPassword = ref('');
@@ -28,6 +29,7 @@ async function handleSubmit(): Promise<void> {
   submitting.value = true;
   try {
     await changePassword(currentPassword.value, newPassword.value);
+    toast.success('Password diperbarui', 'Password baru Anda berhasil disimpan.');
     await navigateTo('/');
   } catch (err) {
     errorMessage.value = extractApiErrorMessage(

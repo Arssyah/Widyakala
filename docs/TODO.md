@@ -25,5 +25,10 @@
 - [ ] Latih deploy sekali di VPS sementara
 - [x] Isi bagian "Perintah" di `AGENTS.md`
 
+## Tahap 1: Data Induk
+- [x] Tahap 1A — Struktur akademik (`academic.academic_years`, `semesters`, `subjects`, `classes`, `class_subjects`), modul API `/academic`, dan halaman `/academic` (tahun ajaran & semester aktif tunggal, mapel, kelas, wali kelas, mapel kelas)
+- [ ] Tahap 1B — Data murid, guru, wali (`W-XXXXXX`), relasi `student_guardians`, penempatan `class_students`, dan kartu akun wali
+- [ ] Tahap 1C — Impor CSV data induk (`imports` schema + endpoint + UI impor)
+
 ## Berikutnya
-- Tahap 1: data induk. Tahap 2: absensi dan raport. Lihat `SPEC.md`.
+- Tahap 1B/1C: orang, penempatan kelas, kartu akun wali, dan impor CSV. Tahap 2: absensi dan raport. Lihat `SPEC.md`.

@@ -69,8 +69,10 @@ const greetingText = computed(() => {
   return 'Selamat malam';
 });
 
+const READY_MODULE_ROUTES = new Set(['admin-users', 'academic']);
+
 function appRoute(code: string): string | null {
-  return code === 'admin-users' ? APP_ROUTES[code]?.path ?? null : null;
+  return READY_MODULE_ROUTES.has(code) ? APP_ROUTES[code]?.path ?? null : null;
 }
 
 function appDescription(code: string): string {
@@ -192,7 +194,7 @@ function statusBadge(app: PortalAppItem): {
       </button>
     </div>
 
-    <div v-if="pending" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div v-if="pending" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       <div
         v-for="n in 6"
         :key="n"
@@ -208,7 +210,7 @@ function statusBadge(app: PortalAppItem): {
       Gagal memuat daftar aplikasi. Silakan muat ulang halaman.
     </div>
 
-    <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       <article
         v-for="app in filteredApps"
         :key="app.id"

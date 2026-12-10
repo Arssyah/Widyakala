@@ -31,6 +31,9 @@ export class User {
   @Column({ name: 'must_change_password', type: 'boolean', default: true })
   mustChangePassword!: boolean;
 
+  @Column({ name: 'password_change_count', type: 'int', default: 0 })
+  passwordChangeCount!: number;
+
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive!: boolean;
 

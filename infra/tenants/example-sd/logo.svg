@@ -1,5 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#1d4ed8" />
-  <path d="M18 24L32 16L46 24L32 32L18 24Z" fill="#ffffff" />
-  <path d="M22 29V41C22 43.2 26.5 46 32 46C37.5 46 42 43.2 42 41V29L32 34.5L22 29Z" fill="#dbeafe" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="crestBg" x1="16" y1="10" x2="112" y2="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e40af" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="crestGold" x1="34" y1="20" x2="94" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fde68a" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+  </defs>
+
+  <!-- Generic fictional school shield -->
+  <path
+    d="M64 8L108 24V60C108 88.5 89.2 108.4 64 119C38.8 108.4 20 88.5 20 60V24L64 8Z"
+    fill="url(#crestBg)"
+    stroke="url(#crestGold)"
+    stroke-width="4"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M64 16L100 29V59C100 83 84.5 99.8 64 109.2C43.5 99.8 28 83 28 59V29L64 16Z"
+    fill="none"
+    stroke="rgba(255,255,255,0.22)"
+    stroke-width="1.5"
+  />
+
+  <!-- Stylized rising star -->
+  <path
+    d="M64 27L67.6 35.4L76.6 36.2L69.8 42.1L71.8 51L64 46.3L56.2 51L58.2 42.1L51.4 36.2L60.4 35.4L64 27Z"
+    fill="url(#crestGold)"
+  />
+
+  <!-- Open book emblem -->
+  <path
+    d="M36 58C45.5 55.5 55.5 57.5 64 63.5C72.5 57.5 82.5 55.5 92 58V84C82.5 81.5 72.5 83.5 64 89.5C55.5 83.5 45.5 81.5 36 84V58Z"
+    fill="#ffffff"
+  />
+  <path
+    d="M64 63.5V89.5"
+    stroke="#1d4ed8"
+    stroke-width="2.5"
+    stroke-linecap="round"
+  />
+  <path
+    d="M42 66.5C48.5 65.5 54 66.8 59 69.5M42 73.5C48.5 72.5 54 73.8 59 76.5M86 66.5C79.5 65.5 74 66.8 69 69.5M86 73.5C79.5 72.5 74 73.8 69 76.5"
+    stroke="#93c5fd"
+    stroke-width="2.2"
+    stroke-linecap="round"
+  />
+
+  <!-- Subtle bottom ribbon accent -->
+  <path
+    d="M46 97C52 100.5 58 102.5 64 104C70 102.5 76 100.5 82 97"
+    stroke="url(#crestGold)"
+    stroke-width="3"
+    stroke-linecap="round"
+  />
 </svg>

@@ -5,6 +5,7 @@ useHead({ title: 'Masuk' });
 
 const { tenant } = useTenant();
 const { login } = useAuth();
+const { runWithSplash } = useAuthSplash();
 
 const loginId = ref('');
 const password = ref('');
@@ -18,17 +19,25 @@ const SCHOOL_HIGHLIGHTS = [
   'Perpustakaan, Inventaris & Persuratan',
 ];
 
+function handleLoginIdInput(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  loginId.value = input.value.toUpperCase();
+}
+
 async function handleSubmit(): Promise<void> {
   errorMessage.value = '';
   submitting.value = true;
 
   try {
     const loggedUser = await login(loginId.value, password.value);
-    if (loggedUser.mustChangePassword) {
-      await navigateTo('/change-password');
-    } else {
-      await navigateTo('/');
-    }
+    const destination = loggedUser.mustChangePassword ? '/change-password' : '/';
+    await runWithSplash({
+      mode: 'login',
+      accountName: loggedUser.fullName?.trim() || loggedUser.loginId,
+      action: async () => {
+        await navigateTo(destination);
+      },
+    });
   } catch (err) {
     errorMessage.value = extractApiErrorMessage(
       err,
@@ -41,50 +50,60 @@ async function handleSubmit(): Promise<void> {
 </script>
 
 <template>
-  <div class="mx-auto mt-4 max-w-4xl sm:mt-10">
+  <div class="flex min-h-[calc(100dvh-4.5rem)] items-center justify-center py-4 sm:py-8">
     <div
-      class="grid overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xl shadow-slate-200/60 lg:grid-cols-12"
+      class="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-2xl shadow-slate-200/70 lg:min-h-[34rem] lg:grid-cols-12"
     >
       <section
-        class="school-grid-bg relative flex flex-col justify-between p-7 text-white sm:p-9 lg:col-span-5"
+        class="school-grid-bg relative flex flex-col justify-between p-8 text-white sm:p-11 lg:col-span-5"
         :style="{ backgroundColor: tenant.primaryColor }"
       >
         <div>
-          <div class="flex items-center gap-3">
-            <div class="rounded-2xl bg-white/95 p-1.5 shadow-sm">
+          <div class="flex flex-col items-start gap-4">
+            <div
+              class="flex h-20 w-20 items-center justify-center rounded-2xl bg-white/95 p-2 shadow-lg ring-4 ring-white/20"
+            >
               <img
                 v-if="tenant.logoUrl"
                 :src="tenant.logoUrl"
-                :alt="tenant.name"
-                class="h-10 w-10 rounded-xl object-contain"
+                :alt="`Logo ${tenant.name}`"
+                class="h-full w-full object-contain"
               />
+              <span
+                v-else
+                aria-hidden="true"
+                class="text-2xl font-bold"
+                :style="{ color: tenant.primaryColor }"
+              >
+                {{ tenant.name.slice(0, 2).toUpperCase() }}
+              </span>
             </div>
             <div>
               <span
-                class="inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-white"
+                class="inline-block rounded-full bg-white/20 px-3 py-0.5 text-xs font-semibold uppercase tracking-wider text-white"
               >
                 Jenjang {{ tenant.levelCode }}
               </span>
-              <h1 class="mt-1 text-xl font-bold tracking-tight text-white">
+              <h1 class="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
                 {{ tenant.name }}
               </h1>
             </div>
           </div>
 
-          <p class="mt-6 text-sm leading-relaxed text-white/90">
+          <p class="mt-6 text-sm leading-relaxed text-white/90 sm:text-base">
             Satu akses terpadu untuk guru, wali kelas, staf, murid, dan wali murid dalam mengelola kegiatan sekolah.
           </p>
         </div>
 
-        <div class="mt-8 space-y-2.5 border-t border-white/20 pt-5">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-white/75">
+        <div class="mt-8 space-y-3 border-t border-white/20 pt-6">
+          <p class="text-xs font-semibold uppercase tracking-wider text-white/75">
             Layanan Sekolah
           </p>
-          <ul class="space-y-2 text-xs text-white/95">
+          <ul class="space-y-2.5 text-sm text-white/95">
             <li
               v-for="item in SCHOOL_HIGHLIGHTS"
               :key="item"
-              class="flex items-center gap-2"
+              class="flex items-center gap-2.5"
             >
               <svg
                 aria-hidden="true"
@@ -104,15 +123,15 @@ async function handleSubmit(): Promise<void> {
         </div>
       </section>
 
-      <section class="p-7 sm:p-10 lg:col-span-7">
-        <div class="mb-6">
+      <section class="flex flex-col justify-center p-8 sm:p-12 lg:col-span-7">
+        <div class="mb-7">
           <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Satu Login Sekolah
           </p>
-          <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+          <h2 class="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Masuk ke Portal
           </h2>
-          <p class="mt-1 text-sm text-slate-600">
+          <p class="mt-1.5 text-sm text-slate-600">
             Gunakan NIS, nomor induk guru/wali, atau ID admin sekolah.
           </p>
         </div>
@@ -144,17 +163,18 @@ async function handleSubmit(): Promise<void> {
             </label>
             <input
               id="loginId"
-              v-model.trim="loginId"
+              :value="loginId"
               name="loginId"
               type="text"
               autocomplete="username"
               autocorrect="off"
-              autocapitalize="none"
+              autocapitalize="characters"
               spellcheck="false"
               enterkeyhint="next"
               required
-              placeholder="Contoh: admin, NIS, atau nomor induk"
-              class="mt-1.5 min-h-11 w-full rounded-xl border border-slate-400/80 bg-white px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 sm:text-sm"
+              placeholder="CONTOH: ADMIN, NIS, ATAU NOMOR INDUK"
+              class="ui-input mt-1.5 min-h-12 font-mono text-base uppercase sm:text-sm"
+              @input="handleLoginIdInput"
             />
           </div>
 
@@ -171,7 +191,7 @@ async function handleSubmit(): Promise<void> {
                 autocomplete="current-password"
                 enterkeyhint="done"
                 required
-                class="min-h-11 w-full rounded-xl border border-slate-400/80 bg-white py-2.5 pr-12 pl-3.5 text-base text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 sm:text-sm"
+                class="ui-input min-h-12 pr-12 text-base sm:text-sm"
               />
               <button
                 type="button"
@@ -213,8 +233,7 @@ async function handleSubmit(): Promise<void> {
           <button
             type="submit"
             :disabled="submitting"
-            class="mt-2 min-h-11 w-full rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-60"
-            :style="{ backgroundColor: tenant.primaryColor }"
+            class="ui-btn ui-btn-primary mt-2 min-h-12 w-full text-base sm:text-sm"
           >
             {{ submitting ? 'Memproses...' : 'Masuk ke Portal' }}
           </button>

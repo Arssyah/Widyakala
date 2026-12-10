@@ -6,6 +6,8 @@ export interface UserProfile {
   userType: UserType;
   fullName: string;
   mustChangePassword: boolean;
+  passwordChangeCount: number;
+  maxPasswordChanges: number;
   roles: string[];
 }
 

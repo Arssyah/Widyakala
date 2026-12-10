@@ -57,15 +57,25 @@ export function useAuth() {
   }
 
   async function logout(): Promise<void> {
-    try {
-      await $fetch('/api/v1/auth/logout', { method: 'POST' });
-    } catch {
-      // Ignore already-expired session on logout so local state always clears.
-    } finally {
-      user.value = null;
-      loaded.value = true;
-      await navigateTo('/login');
-    }
+    const { runWithSplash } = useAuthSplash();
+    // Capture account name before clearing user state so the logout splash can display it.
+    const accountName = user.value?.fullName?.trim() || user.value?.loginId || '';
+
+    await runWithSplash({
+      mode: 'logout',
+      accountName,
+      action: async () => {
+        try {
+          await $fetch('/api/v1/auth/logout', { method: 'POST' });
+        } catch {
+          // Ignore already-expired session on logout so local state always clears.
+        } finally {
+          user.value = null;
+          loaded.value = true;
+          await navigateTo('/login');
+        }
+      },
+    });
   }
 
   return {

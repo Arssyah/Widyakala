@@ -8,6 +8,7 @@ import authConfig from './config/auth.config.js';
 import databaseConfig from './config/database.config.js';
 import { resolveEnvFilePath } from './config/env.js';
 import tenantConfig from './config/tenant.config.js';
+import { AcademicModule } from './modules/academic/academic.module.js';
 import { AccessModule } from './modules/access/access.module.js';
 import { AuditModule } from './modules/audit/audit.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
@@ -45,6 +46,7 @@ import { UsersModule } from './modules/users/users.module.js';
     AuthModule,
     AccessModule,
     UsersModule,
+    AcademicModule,
     TenantModule,
     HealthModule,
   ],

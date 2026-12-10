@@ -18,5 +18,7 @@ const brandStyle = computed(() => ({
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
+    <AuthSplashOverlay />
+    <ToastContainer />
   </div>
 </template>

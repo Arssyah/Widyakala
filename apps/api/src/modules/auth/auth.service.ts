@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import {
   BadRequestException,
+  ForbiddenException,
   HttpException,
   HttpStatus,
   Injectable,
@@ -15,12 +16,13 @@ import type { AuthConfig } from '../../config/auth.config.js';
 import { UserRole } from '../access/entities/user-role.entity.js';
 import { AuditService } from '../audit/audit.service.js';
 import { User } from '../users/entities/user.entity.js';
-import type {
-  AccessTokenPayload,
-  AuthenticatedUser,
-  IssuedAuthResult,
-  PublicUserView,
-  RequestMetadata,
+import {
+  type AccessTokenPayload,
+  type AuthenticatedUser,
+  type IssuedAuthResult,
+  MAX_SELF_PASSWORD_CHANGES,
+  type PublicUserView,
+  type RequestMetadata,
 } from './auth.types.js';
 import type { ChangePasswordDto } from './dto/change-password.dto.js';
 import type { LoginDto } from './dto/login.dto.js';
@@ -67,6 +69,8 @@ export class AuthService {
       userType: user.userType,
       fullName: user.fullName,
       mustChangePassword: user.mustChangePassword,
+      passwordChangeCount: user.passwordChangeCount,
+      maxPasswordChanges: MAX_SELF_PASSWORD_CHANGES,
       roles,
     };
   }
@@ -160,7 +164,10 @@ export class AuthService {
 
   async login(dto: LoginDto, meta: RequestMetadata): Promise<IssuedAuthResult> {
     const loginId = dto.loginId.trim();
-    const user = await this.userRepo.findOneBy({ loginId });
+    const user = await this.userRepo
+      .createQueryBuilder('u')
+      .where('LOWER(u.login_id) = LOWER(:loginId)', { loginId })
+      .getOne();
 
     if (!user) {
       await this.auditService.record({
@@ -303,6 +310,23 @@ export class AuthService {
       throw new UnauthorizedException('Akun tidak aktif atau tidak ditemukan');
     }
 
+    const isSelfServiceChange = !user.mustChangePassword;
+    if (isSelfServiceChange && user.passwordChangeCount >= MAX_SELF_PASSWORD_CHANGES) {
+      await this.auditService.record({
+        actorUserId: user.id,
+        action: 'auth.password_change_blocked',
+        entity: 'users',
+        entityId: user.id,
+        meta: {
+          ip: meta.ip,
+          passwordChangeCount: user.passwordChangeCount,
+        },
+      });
+      throw new ForbiddenException(
+        `Batas ubah password mandiri (${MAX_SELF_PASSWORD_CHANGES} kali) telah tercapai. Hubungi admin sekolah untuk reset password.`,
+      );
+    }
+
     const currentValid = await argon2.verify(user.passwordHash, dto.currentPassword);
     if (!currentValid) {
       await this.auditService.record({
@@ -318,6 +342,9 @@ export class AuthService {
     user.passwordHash = await argon2.hash(dto.newPassword, {
       type: argon2.argon2id,
     });
+    if (isSelfServiceChange) {
+      user.passwordChangeCount += 1;
+    }
     user.mustChangePassword = false;
     user.failedLoginAttempts = 0;
     user.lockedUntil = null;
