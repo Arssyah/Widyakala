@@ -41,8 +41,7 @@ jenjang **SD**. **[FAKTA]**
 
 ## 4. Autentikasi dan hak akses
 
-- **[FAKTA]** Auth dibuat sendiri (tanpa Keycloak). Satu login, portal menampilkan semua aplikasi,
-  tetapi hanya aplikasi yang diizinkan yang bisa dibuka.
+- **[FAKTA]** Auth dibuat sendiri (tanpa Keycloak). Satu login dengan dua ruang kerja terpisah: **Panel Admin (`/admin/**`)** untuk administrasi sistem (pengguna, peran, akses, identitas sekolah) dan **Portal Pengguna (`/`)** yang menampilkan modul operasional sekolah (hanya yang diizinkan yang bisa dibuka).
 - **[FAKTA]** Login: murid memakai **NIS**; guru memakai **nomor induk**; wali murid memakai
   **nomor induk yang digenerate** saat wali didaftarkan, dengan **password awal acak**.
 - **[FAKTA]** Wajib ganti password pada login pertama. Reset password oleh admin/tata usaha
@@ -69,7 +68,7 @@ kebutuhan sekolah pertama (misalnya halaman publik dimajukan).
 ### 5.1 Tahap 0: Fondasi
 - Login, ganti password, logout, sesi aman.
 - Portal aplikasi (daftar semua aplikasi, hanya yang diizinkan yang aktif).
-- Manajemen pengguna oleh admin (buat, nonaktifkan, reset password).
+- Manajemen pengguna oleh admin (buat, nonaktifkan, reset password, hapus akun). **[FAKTA]** Selama tahap pengembangan, admin dapat menghapus permanen semua tipe akun beserta data terkait (tercatat di log audit); saat produksi berjalan, penghapusan akun memerlukan riwayat log data terkait dan **persetujuan Kepala Sekolah**.
 - Konfigurasi per sekolah (nama, logo, warna, modul aktif, format raport) dari file/seed.
 - `new-tenant.sh`: buat sekolah baru (database, migration, seed admin pertama).
 - Backup dan restore database serta folder arsip.

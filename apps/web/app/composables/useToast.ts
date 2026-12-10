@@ -16,10 +16,10 @@ export interface ShowToastOptions {
 }
 
 const DEFAULT_DURATION_MS: Record<ToastVariant, number> = {
-  success: 4200,
-  info: 4200,
-  warning: 5000,
-  error: 5500,
+  success: 1000,
+  info: 1000,
+  warning: 1000,
+  error: 1000,
 };
 
 const MAX_VISIBLE_TOASTS = 4;

@@ -237,23 +237,50 @@ async function updateHomeroom(c: SchoolClassItem, teacherId: string): Promise<vo
                 {{ c.subjectCount }} mapel
               </td>
               <td data-label="Aksi" class="text-right">
-                <div class="inline-flex flex-wrap justify-end gap-1.5">
-                  <button
-                    type="button"
-                    class="ui-btn ui-btn-secondary ui-btn-sm"
+                <div class="inline-flex items-center justify-end gap-1.5">
+                  <TableIconButton
+                    tooltip="Atur Anggota Murid"
                     :aria-label="`Atur anggota murid untuk kelas ${c.name}`"
+                    variant="neutral"
                     @click="managingRosterClass = c"
                   >
-                    Anggota
-                  </button>
-                  <button
-                    type="button"
-                    class="ui-btn ui-btn-soft ui-btn-sm"
+                    <svg
+                      aria-hidden="true"
+                      class="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                  </TableIconButton>
+
+                  <TableIconButton
+                    tooltip="Atur Mapel & Guru"
                     :aria-label="`Atur mapel dan guru untuk kelas ${c.name}`"
+                    variant="primary"
                     @click="managingClass = c"
                   >
-                    Mapel & Guru
-                  </button>
+                    <svg
+                      aria-hidden="true"
+                      class="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                    </svg>
+                  </TableIconButton>
                 </div>
               </td>
             </tr>

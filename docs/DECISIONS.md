@@ -217,6 +217,27 @@ dan tandai entri lama sebagai "digantikan oleh D-xxx".
   3. Finalisasi raport menyimpan `snapshot` JSONB (nilai, KKM, rekap absensi, catatan wali, peringkat) agar raport cetak tidak berubah jika data induk berubah di kemudian hari.
 - **Alasan**: Menegakkan aturan bisnis raport (`SPEC.md` 5.3) di backend sekaligus menjaga integritas arsip raport per periode tengah dan akhir semester.
 
+## D-030 (2026-12-10): Skema Inventaris, Kebutuhan Barang, dan Sewa Ruangan (Tahap 3)
+- **Keputusan**: Menambah schema PostgreSQL `inventory` dengan 4 tabel (`rooms`, `items`, `procurement_requests`, `room_rentals`) lewat migration `CreateInventorySchema1765354800000`.
+  1. Setiap barang mencatat lokasi ruangan (opsional), jumlah stok, stok minimum, satuan, dan kondisi (`baik`, `rusak_ringan`, `rusak_berat`).
+  2. Pengajuan kebutuhan barang baru mendukung alur status `pending` → `approved`/`rejected` → `fulfilled`.
+  3. Penyewaan ruangan untuk event hanya berlaku pada ruangan bertanda `is_rentable = true` dan divalidasi anti-bentrok jadwal saat disetujui (`approved`).
+- **Alasan**: Memenuhi lingkup Tahap 3 (`SPEC.md` 5.4) secara modular di schema terpisah tanpa mencampur tabel sarana dengan tabel akademik.
+
+## D-030 (2026-12-10): Penghapusan akun oleh admin (tahap pengembangan) & rencana persetujuan Kepala Sekolah
+- **Keputusan (pemilik proyek)**:
+  1. Selama tahap pengembangan, admin dapat menghapus permanen semua tipe akun (`DELETE /api/v1/users/:id`) beserta data terkaitnya melalui relasi `ON DELETE CASCADE` yang sudah ada, dengan pengaman di backend: tidak dapat menghapus akun sendiri dan tidak dapat menghapus satu-satunya admin aktif tersisa.
+  2. Sebelum penghapusan dieksekusi, sistem mengumpulkan ringkasan jumlah data terkait (penempatan kelas, relasi wali, absensi, surat izin, nilai, raport, kelas wali, mapel ajar) untuk dicatat ke `core.audit_logs` (`users.deleted`), serta membersihkan file fisik surat sakit/izin milik murid di `data/excuses/`.
+  3. **Rencana saat produksi**: ketika aplikasi sudah berjalan di sekolah, penghapusan akun wajib melampirkan log data terkait user tersebut dan memerlukan **persetujuan Kepala Sekolah** sebelum penghapusan dijalankan.
+- **Alasan**: Memudahkan pembersihan akun uji coba/salah buat selama pengembangan tanpa meninggalkan file yatim di disk, sambil menyiapkan jejak audit terstruktur sebagai fondasi alur persetujuan Kepala Sekolah sebelum rilis produksi.
+
+## D-031 (2026-12-10): Pemisahan ruang kerja Panel Admin (`/admin/**`) dan Portal Pengguna (`/`)
+- **Keputusan (pemilik proyek)**:
+  1. Panel kerja Admin dipisahkan di dalam `apps/web` memakai layout tersendiri (`layouts/admin.vue` dengan sidebar administrasi dan beranda `/admin`), terpisah dari Portal Pengguna (`layouts/default.vue` dan `/`) yang dipakai guru, staff, murid, dan wali murid.
+  2. Kartu modul `admin-users` disembunyikan dari Portal Pengguna (`/`). Akun ber-peran `admin` mendapat tombol **"Panel Admin"** di header Portal Pengguna dan tautan **"Buka Portal Pengguna"** di sidebar Panel Admin.
+  3. Setelah login / ganti password, akun admin murni diarahkan otomatis ke `/admin`, sedangkan akun operasional (termasuk admin yang merangkap peran lain) diarahkan ke `/`. Rute `/admin/**` dijaga di middleware frontend (`auth.global.ts`) di samping guard backend `@RequireRoles('admin')`.
+- **Alasan**: Memisahkan fokus kerja administrasi sistem dari operasional harian sekolah tanpa memecah container web, domain, atau mekanisme satu login.
+
 ## Keputusan tertunda
 - Kebijakan retensi backup.
 - Kurikulum SD dan komponen nilai raport (pemilik belum punya contoh raport).

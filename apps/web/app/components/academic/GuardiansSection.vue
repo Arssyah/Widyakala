@@ -296,14 +296,27 @@ async function resetAndPrintCard(guardianId: string): Promise<void> {
                 <span v-else class="text-slate-400">Belum terhubung</span>
               </td>
               <td v-if="props.canEdit" data-label="Kartu Akun" class="text-right">
-                <button
-                  type="button"
-                  class="ui-btn ui-btn-soft ui-btn-sm"
+                <TableIconButton
+                  tooltip="Reset Password & Cetak Kartu"
                   :aria-label="`Reset password dan cetak kartu akun wali ${g.fullName}`"
+                  variant="primary"
                   @click="resetAndPrintCard(g.id)"
                 >
-                  Reset & Cetak Kartu
-                </button>
+                  <svg
+                    aria-hidden="true"
+                    class="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="6 9 6 2 18 2 18 9" />
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                    <rect width="12" height="8" x="6" y="14" />
+                  </svg>
+                </TableIconButton>
               </td>
             </tr>
             <tr v-if="props.guardians.length === 0">

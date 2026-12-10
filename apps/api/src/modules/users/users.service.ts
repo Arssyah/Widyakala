@@ -14,6 +14,11 @@ import { AuditService } from '../audit/audit.service.js';
 import { AuthSession } from '../auth/entities/auth-session.entity.js';
 import type { CreateUserDto } from './dto/create-user.dto.js';
 import { User, type UserType } from './entities/user.entity.js';
+import {
+  cleanupExcuseFilesOnDisk,
+  collectUserDeletionSnapshot,
+  type UserRelatedDataSummary,
+} from './user-deletion.helper.js';
 
 const TEMP_PASSWORD_ALPHABET =
   'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
@@ -231,6 +236,67 @@ export class UsersService {
     return {
       user: this.toSummary(user, roles),
       temporaryPassword,
+    };
+  }
+
+  async deleteUser(
+    userId: string,
+    actorUserId: string,
+  ): Promise<{ deleted: true; id: string; relatedDataSummary: UserRelatedDataSummary }> {
+    if (userId === actorUserId) {
+      throw new BadRequestException('Tidak dapat menghapus akun sendiri');
+    }
+
+    const user = await this.userRepo.findOneBy({ id: userId });
+    if (!user) {
+      throw new NotFoundException('Pengguna tidak ditemukan');
+    }
+
+    const roles = await this.getRoleCodesForUser(user.id);
+
+    const { relatedDataSummary, excuseStoragePaths } =
+      await this.dataSource.transaction(async (manager) => {
+        if (roles.includes('admin')) {
+          const otherAdmins = await manager.query<{ count: number }[]>(
+            `SELECT COUNT(*)::int AS count
+             FROM core.users u
+             INNER JOIN core.user_roles ur ON ur.user_id = u.id
+             INNER JOIN core.roles r ON r.id = ur.role_id
+             WHERE r.code = 'admin' AND u.is_active = true AND u.id <> $1`,
+            [user.id],
+          );
+          if (Number(otherAdmins[0]?.count ?? 0) === 0) {
+            throw new BadRequestException(
+              'Tidak dapat menghapus satu-satunya akun admin aktif',
+            );
+          }
+        }
+
+        const snapshot = await collectUserDeletionSnapshot(manager, user.id);
+        await manager.getRepository(User).delete({ id: user.id });
+        return snapshot;
+      });
+
+    cleanupExcuseFilesOnDisk(excuseStoragePaths);
+
+    await this.auditService.record({
+      actorUserId,
+      action: 'users.deleted',
+      entity: 'users',
+      entityId: user.id,
+      meta: {
+        loginId: user.loginId,
+        fullName: user.fullName,
+        userType: user.userType,
+        roles,
+        relatedDataSummary,
+      },
+    });
+
+    return {
+      deleted: true,
+      id: user.id,
+      relatedDataSummary,
     };
   }
 }

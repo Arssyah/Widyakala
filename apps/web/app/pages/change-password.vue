@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { extractApiErrorMessage } from '~/types/auth';
+import { extractApiErrorMessage, resolveDefaultHomePath } from '~/types/auth';
 
 useHead({ title: 'Ganti Password Wajib' });
 
 const { tenant } = useTenant();
-const { changePassword } = useAuth();
+const { user, changePassword } = useAuth();
 const toast = useToast();
 
 const currentPassword = ref('');
@@ -30,7 +30,7 @@ async function handleSubmit(): Promise<void> {
   try {
     await changePassword(currentPassword.value, newPassword.value);
     toast.success('Password diperbarui', 'Password baru Anda berhasil disimpan.');
-    await navigateTo('/');
+    await navigateTo(resolveDefaultHomePath(user.value?.roles ?? []));
   } catch (err) {
     errorMessage.value = extractApiErrorMessage(
       err,

@@ -166,22 +166,45 @@ const EXCUSE_LABELS: Record<string, { text: string; cls: string }> = {
                   {{ EXCUSE_LABELS[item.excuseStatus]?.text ?? item.excuseStatus }}
                 </span>
                 <template v-if="props.canVerify && item.excuseStatus === 'submitted'">
-                  <button
-                    type="button"
-                    class="ui-btn ui-btn-soft ui-btn-sm"
+                  <TableIconButton
+                    tooltip="Setujui Surat"
                     :aria-label="`Setujui surat ${item.studentName} tanggal ${item.date}`"
+                    variant="success"
                     @click="verify(item.recordId, 'approved')"
                   >
-                    Setujui
-                  </button>
-                  <button
-                    type="button"
-                    class="ui-btn ui-btn-danger ui-btn-sm"
+                    <svg
+                      aria-hidden="true"
+                      class="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </TableIconButton>
+                  <TableIconButton
+                    tooltip="Tolak Surat"
                     :aria-label="`Tolak surat ${item.studentName} tanggal ${item.date}`"
+                    variant="danger"
                     @click="verify(item.recordId, 'rejected')"
                   >
-                    Tolak
-                  </button>
+                    <svg
+                      aria-hidden="true"
+                      class="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <line x1="18" x2="6" y1="6" y2="18" />
+                      <line x1="6" x2="18" y1="6" y2="18" />
+                    </svg>
+                  </TableIconButton>
                 </template>
               </div>
             </td>

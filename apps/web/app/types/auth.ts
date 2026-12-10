@@ -77,3 +77,14 @@ export function extractApiErrorMessage(err: unknown, fallback: string): string {
 
   return fallback;
 }
+
+/**
+ * Menentukan halaman awal setelah login: admin murni diarahkan ke Panel Admin (/admin),
+ * sedangkan pengguna operasional (termasuk yang merangkap peran) masuk ke Portal Pengguna (/).
+ */
+export function resolveDefaultHomePath(roles: readonly string[]): string {
+  if (roles.includes('admin') && roles.every((role) => role === 'admin')) {
+    return '/admin';
+  }
+  return '/';
+}

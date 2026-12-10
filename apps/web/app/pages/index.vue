@@ -53,7 +53,10 @@ const { data, pending, error, refresh } = await useFetch<{
   key: 'portal-my-apps',
 });
 
-const allApps = computed(() => data.value?.apps ?? []);
+// Modul administrasi sistem (`admin-users`) dipisahkan ke ruang kerja Panel Admin (/admin).
+const allApps = computed(() =>
+  (data.value?.apps ?? []).filter((app) => app.code !== 'admin-users'),
+);
 const allowedCount = computed(() => allApps.value.filter((a) => a.isAllowed).length);
 const filteredApps = computed(() =>
   filterMode.value === 'allowed'
@@ -74,6 +77,7 @@ const READY_MODULE_ROUTES = new Set([
   'academic',
   'attendance',
   'report-card',
+  'inventory',
 ]);
 
 function appRoute(code: string): string | null {

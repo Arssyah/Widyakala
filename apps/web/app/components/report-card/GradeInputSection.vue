@@ -122,8 +122,8 @@ async function saveGrades(): Promise<void> {
 </script>
 
 <template>
-  <div class="space-y-4">
-    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+  <section class="ui-data-card">
+    <div class="border-b border-slate-200 bg-slate-50/50 p-5">
       <div class="grid gap-4 sm:grid-cols-12">
         <div class="sm:col-span-4">
           <label for="grd-cls" class="block text-xs font-semibold text-slate-700">Kelas</label>
@@ -197,11 +197,11 @@ async function saveGrades(): Promise<void> {
       >
         {{ successMessage }}
       </div>
-    </section>
+    </div>
 
     <div
       v-if="loading"
-      class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500"
+      class="p-8 text-center text-sm text-slate-500"
     >
       Memuat lembar nilai...
     </div>
@@ -211,7 +211,7 @@ async function saveGrades(): Promise<void> {
       tabindex="0"
       role="region"
       aria-labelledby="grade-sheet-caption"
-      class="ui-table-wrap"
+      class="ui-table-wrap ui-table-wrap-flush"
     >
       <table class="ui-table ui-table-responsive">
         <caption id="grade-sheet-caption" class="visually-hidden">
@@ -277,5 +277,5 @@ async function saveGrades(): Promise<void> {
         </tbody>
       </table>
     </div>
-  </div>
+  </section>
 </template>

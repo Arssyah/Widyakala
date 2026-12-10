@@ -1,3 +1,5 @@
+import { resolveDefaultHomePath } from '~/types/auth';
+
 export default defineNuxtRouteMiddleware(async (to) => {
   const { user, loaded, fetchMe } = useAuth();
 
@@ -22,6 +24,11 @@ export default defineNuxtRouteMiddleware(async (to) => {
   }
 
   if (to.path === '/login' || to.path === '/change-password') {
+    return navigateTo(resolveDefaultHomePath(current.roles));
+  }
+
+  const isAdminRoute = to.path === '/admin' || to.path.startsWith('/admin/');
+  if (isAdminRoute && !current.roles.includes('admin')) {
     return navigateTo('/');
   }
 });

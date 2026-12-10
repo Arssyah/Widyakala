@@ -6,6 +6,7 @@ import {
   type UserSummary,
 } from '~/types/auth';
 
+definePageMeta({ layout: 'admin' });
 useHead({ title: 'Manajemen Pengguna & Akses' });
 
 const { tenant } = useTenant();
@@ -38,6 +39,7 @@ const actionError = ref('');
 
 const showCreateModal = ref(false);
 const editingAccessUser = ref<UserSummary | null>(null);
+const deletingUser = ref<UserSummary | null>(null);
 const tempBanner = ref<{
   title: string;
   loginId: string;
@@ -183,6 +185,34 @@ async function handleAccessSaved(): Promise<void> {
   );
   await loadData();
 }
+
+const pageHeading = computed(() => {
+  if (activeTab.value === 'roles') {
+    return {
+      title: 'Matriks Akses Peran',
+      subtitle: 'Atur hak akses bawaan aplikasi untuk setiap peran pengguna di sekolah.',
+    };
+  }
+  if (activeTab.value === 'school') {
+    return {
+      title: 'Identitas Sekolah',
+      subtitle: 'Kelola nama resmi sekolah, warna tema, dan logo yang tampil di aplikasi.',
+    };
+  }
+  return {
+    title: 'Manajemen Pengguna & Akses',
+    subtitle: 'Kelola akun guru, murid, wali, staf, reset password sementara, dan hak akses aplikasi.',
+  };
+});
+
+async function handleUserDeleted(deleted: UserSummary): Promise<void> {
+  deletingUser.value = null;
+  toast.success(
+    'Akun dihapus',
+    `Akun ${deleted.fullName} (${deleted.loginId}) telah dihapus permanen.`,
+  );
+  await loadData();
+}
 </script>
 
 <template>
@@ -196,10 +226,10 @@ async function handleAccessSaved(): Promise<void> {
           Administrasi Sistem
         </span>
         <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">
-          Manajemen Pengguna & Akses
+          {{ pageHeading.title }}
         </h1>
         <p class="mt-1 text-sm text-slate-600">
-          Kelola akun guru, murid, wali, staf, reset password sementara, dan hak akses aplikasi.
+          {{ pageHeading.subtitle }}
         </p>
       </div>
 
@@ -243,71 +273,40 @@ async function handleAccessSaved(): Promise<void> {
         {{ actionError }}
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="ui-tabs" role="group" aria-label="Bagian administrasi sistem">
-          <button
-            type="button"
-            :aria-pressed="activeTab === 'users'"
-            class="ui-tab"
-            @click="activeTab = 'users'"
-          >
-            <span>Daftar Pengguna</span>
-            <span class="ui-tab-count">{{ users.length }}</span>
-          </button>
-          <button
-            type="button"
-            :aria-pressed="activeTab === 'roles'"
-            class="ui-tab"
-            @click="activeTab = 'roles'"
-          >
-            <span>Matriks Akses Peran</span>
-            <span class="ui-tab-count">{{ roles.length }}</span>
-          </button>
-          <button
-            type="button"
-            :aria-pressed="activeTab === 'school'"
-            class="ui-tab"
-            @click="activeTab = 'school'"
-          >
-            <span>Identitas Sekolah</span>
-          </button>
-        </div>
+      <div v-if="loading" class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+        Memuat data...
+      </div>
 
-        <search v-if="activeTab === 'users'" class="flex flex-wrap items-center gap-2">
+      <section v-else-if="activeTab === 'users'" class="ui-data-card">
+        <search class="flex flex-wrap items-center gap-2.5 border-b border-slate-200 bg-slate-50/60 px-4 py-3.5 sm:px-5">
           <label for="user-search" class="sr-only">Cari pengguna</label>
           <input
             id="user-search"
             v-model="searchQuery"
             type="search"
             placeholder="Cari nama, ID login, peran..."
-            class="ui-input min-h-9 w-56 text-xs"
+            class="ui-input min-h-9 w-full text-xs sm:w-72"
           />
           <label for="status-filter" class="sr-only">Filter status</label>
           <select
             id="status-filter"
             v-model="statusFilter"
             name="statusFilter"
-            class="ui-select ui-select-sm w-auto min-w-32"
+            class="ui-select ui-select-sm w-full! sm:w-44!"
           >
             <option value="all">Semua Status</option>
             <option value="active">Aktif</option>
             <option value="inactive">Nonaktif</option>
           </select>
         </search>
-      </div>
 
-      <div v-if="loading" class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-        Memuat data...
-      </div>
-
-      <div
-        v-else-if="activeTab === 'users'"
-        tabindex="0"
-        role="region"
-        aria-label="Tabel daftar pengguna"
-        class="max-h-[70vh] overflow-auto rounded-2xl border border-slate-200 bg-white shadow-sm"
-      >
-        <table class="min-w-full border-separate border-spacing-0 text-left text-sm">
+        <div
+          tabindex="0"
+          role="region"
+          aria-label="Tabel daftar pengguna"
+          class="max-h-[70vh] overflow-auto"
+        >
+          <table class="min-w-full border-separate border-spacing-0 text-left text-sm">
           <thead class="sticky top-0 z-10 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
             <tr>
               <th class="border-b border-slate-200 px-4 py-3.5">ID Login</th>
@@ -364,34 +363,114 @@ async function handleAccessSaved(): Promise<void> {
                 </span>
               </td>
               <td class="whitespace-nowrap px-4 py-3.5 text-right">
-                <div class="inline-flex flex-wrap justify-end gap-1.5">
-                  <button
-                    type="button"
-                    class="min-h-8 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                <div class="inline-flex items-center justify-end gap-1.5">
+                  <TableIconButton
+                    tooltip="Peran & Akses"
+                    :aria-label="`Atur peran dan akses untuk ${u.fullName}`"
+                    variant="neutral"
                     @click="editingAccessUser = u"
                   >
-                    Peran & Akses
-                  </button>
-                  <button
-                    type="button"
-                    class="min-h-8 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                    <svg
+                      aria-hidden="true"
+                      class="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                      <path d="m9 12 2 2 4-4" />
+                    </svg>
+                  </TableIconButton>
+
+                  <TableIconButton
+                    tooltip="Reset Password"
+                    :aria-label="`Reset password untuk ${u.fullName}`"
+                    variant="warning"
                     @click="handleResetPassword(u)"
                   >
-                    Reset Password
-                  </button>
-                  <button
+                    <svg
+                      aria-hidden="true"
+                      class="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle cx="7.5" cy="15.5" r="5.5" />
+                      <path d="m21 2-9.6 9.6" />
+                      <path d="m15.5 7.5 3 3L22 7l-3-3" />
+                    </svg>
+                  </TableIconButton>
+
+                  <TableIconButton
                     v-if="u.id !== currentUser?.id"
-                    type="button"
-                    class="min-h-8 rounded-lg border bg-white px-2.5 py-1 text-xs font-semibold"
-                    :class="
-                      u.isActive
-                        ? 'border-red-200 text-red-700 hover:bg-red-50'
-                        : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
-                    "
+                    :tooltip="u.isActive ? 'Nonaktifkan Akun' : 'Aktifkan Akun'"
+                    :aria-label="`${u.isActive ? 'Nonaktifkan' : 'Aktifkan'} akun ${u.fullName}`"
+                    :variant="u.isActive ? 'danger' : 'success'"
                     @click="toggleUserStatus(u)"
                   >
-                    {{ u.isActive ? 'Nonaktifkan' : 'Aktifkan' }}
-                  </button>
+                    <svg
+                      v-if="u.isActive"
+                      aria-hidden="true"
+                      class="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <line x1="17" x2="22" y1="8" y2="13" />
+                      <line x1="22" x2="17" y1="8" y2="13" />
+                    </svg>
+                    <svg
+                      v-else
+                      aria-hidden="true"
+                      class="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <polyline points="16 11 18 13 22 9" />
+                    </svg>
+                  </TableIconButton>
+
+                  <TableIconButton
+                    v-if="u.id !== currentUser?.id"
+                    tooltip="Hapus Akun"
+                    :aria-label="`Hapus permanen akun ${u.fullName}`"
+                    variant="danger"
+                    @click="deletingUser = u"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M3 6h18" />
+                      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                      <line x1="10" x2="10" y1="11" y2="17" />
+                      <line x1="14" x2="14" y1="11" y2="17" />
+                    </svg>
+                  </TableIconButton>
                 </div>
               </td>
             </tr>
@@ -402,7 +481,8 @@ async function handleAccessSaved(): Promise<void> {
             </tr>
           </tbody>
         </table>
-      </div>
+        </div>
+      </section>
 
       <AdminSchoolIdentitySection v-else-if="activeTab === 'school'" />
 
@@ -460,6 +540,13 @@ async function handleAccessSaved(): Promise<void> {
       :apps="apps"
       @close="editingAccessUser = null"
       @saved="handleAccessSaved"
+    />
+
+    <AdminDeleteUserModal
+      v-if="deletingUser"
+      :user="deletingUser"
+      @close="deletingUser = null"
+      @deleted="handleUserDeleted"
     />
   </div>
 </template>

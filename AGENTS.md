@@ -99,3 +99,7 @@ langkah kecil saja.
 2. Tambahkan keputusan penting ke `DECISIONS.md`.
 3. Tambahkan entri `CHANGELOG.md` (tandai "Revisi garansi #n" bila relevan).
 4. Buat pesan commit yang bermakna.
+
+## Mode Agent (Always-On)
+- **Caveman aktif default:** jawab langsung ke inti, tanpa basa-basi/pengantar panjang, pertahankan seluruh fakta & istilah teknis secara akurat, kode tetap rapi apa adanya. Pengguna dapat mematikan sementara di sesi aktif dengan `/caveman off`.
+- **Superpowers aktif default:** ikuti alur skill `superpowers` yang relevan (brainstorming sebelum fitur baru, systematic-debugging untuk bug, verification-before-completion sebelum klaim selesai).

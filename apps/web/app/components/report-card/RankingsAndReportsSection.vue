@@ -109,9 +109,10 @@ async function finalizeClass(): Promise<void> {
 </script>
 
 <template>
-  <div class="space-y-4">
-    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <section class="ui-data-card">
+      <div class="border-b border-slate-200 bg-slate-50/50 p-5">
+        <div class="flex flex-wrap items-end justify-between gap-4">
         <div class="w-full max-w-sm">
           <label for="rep-cls" class="block text-xs font-semibold text-slate-700">
             Pilih Kelas
@@ -153,22 +154,22 @@ async function finalizeClass(): Promise<void> {
       >
         {{ successMessage }}
       </div>
-    </section>
+      </div>
 
-    <div
-      v-if="loading"
-      class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500"
-    >
-      Menghitung peringkat & raport...
-    </div>
+      <div
+        v-if="loading"
+        class="p-8 text-center text-sm text-slate-500"
+      >
+        Menghitung peringkat & raport...
+      </div>
 
-    <div
-      v-else
-      tabindex="0"
-      role="region"
-      aria-labelledby="rankings-table-caption"
-      class="ui-table-wrap"
-    >
+      <div
+        v-else
+        tabindex="0"
+        role="region"
+        aria-labelledby="rankings-table-caption"
+        class="ui-table-wrap ui-table-wrap-flush"
+      >
       <table class="ui-table ui-table-responsive">
         <caption id="rankings-table-caption" class="visually-hidden">
           Peringkat dan status raport murid
@@ -212,15 +213,28 @@ async function finalizeClass(): Promise<void> {
                   placeholder="Catatan wali kelas..."
                   class="ui-input min-h-8 py-1 text-xs"
                 />
-                <button
+                <TableIconButton
                   v-if="props.canFinalize"
-                  type="button"
-                  class="ui-btn ui-btn-secondary ui-btn-sm"
+                  tooltip="Simpan Catatan Wali"
                   :aria-label="`Simpan catatan wali untuk ${r.fullName}`"
+                  variant="neutral"
                   @click="saveNote(r.studentId)"
                 >
-                  Simpan
-                </button>
+                  <svg
+                    aria-hidden="true"
+                    class="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                    <polyline points="17 21 17 13 7 13 7 21" />
+                    <polyline points="7 3 7 8 15 8" />
+                  </svg>
+                </TableIconButton>
               </div>
             </td>
             <td data-label="Raport" class="text-right">
@@ -231,14 +245,27 @@ async function finalizeClass(): Promise<void> {
                 >
                   {{ r.status }}
                 </span>
-                <button
-                  type="button"
-                  class="ui-btn ui-btn-soft ui-btn-sm"
+                <TableIconButton
+                  tooltip="Lihat & Cetak Raport"
                   :aria-label="`Lihat dan cetak raport ${r.fullName}`"
+                  variant="primary"
                   @click="previewStudentId = r.studentId"
                 >
-                  Lihat / Cetak
-                </button>
+                  <svg
+                    aria-hidden="true"
+                    class="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="6 9 6 2 18 2 18 9" />
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                    <rect width="12" height="8" x="6" y="14" />
+                  </svg>
+                </TableIconButton>
               </div>
             </td>
           </tr>
@@ -249,7 +276,8 @@ async function finalizeClass(): Promise<void> {
           </tr>
         </tbody>
       </table>
-    </div>
+      </div>
+    </section>
 
     <ReportCardPrintDialog
       v-if="previewStudentId && props.semesterId"

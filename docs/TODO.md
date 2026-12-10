@@ -34,5 +34,9 @@
 - [x] Tahap 2A — Absensi harian (`attendance.attendance_records`, `attendance_excuse_files`), hitung batas 3 hari sekolah (Senin–Jumat inklusif hari pertama), unggah & verifikasi surat sakit/izin, dan rekap kelas (`/attendance`)
 - [x] Tahap 2B — Raport (KKM per mapel/tingkat, periode tengah & akhir semester, input nilai, peringkat per kelas & per tingkat dengan pemisah alpa, finalisasi snapshot, dan cetak raport di `/report-card`)
 
+## Tahap 3: Inventaris & Sewa Ruangan
+- [x] Inventaris (`inventory.rooms`, `items`, `procurement_requests`, `room_rentals`), API `/inventory`, dan halaman `/inventory` (stok barang + indikator stok menipis, ruangan, pengajuan kebutuhan barang baru, sewa ruangan event anti-bentrok)
+
 ## Berikutnya
-- Tahap 3: Inventaris & Sewa Ruangan (`inventory`). Tahap 4: Perpustakaan (`library`). Tahap 5: Persuratan & Arsip (`correspondence`). Tahap 6: Profil Sekolah / PPDB. Lihat `SPEC.md`.
+- [ ] Alur persetujuan Kepala Sekolah & riwayat log data terkait untuk penghapusan akun di produksi (`D-030`)
+- Tahap 4: Perpustakaan (`library`). Tahap 5: Persuratan & Arsip (`correspondence`). Tahap 6: Profil Sekolah / PPDB. Lihat `SPEC.md`.

@@ -9,7 +9,8 @@
     "admin-users",
     "academic",
     "attendance",
-    "report-card"
+    "report-card",
+    "inventory"
   ],
   "reportCard": {
     "academicTermSystem": "semester",

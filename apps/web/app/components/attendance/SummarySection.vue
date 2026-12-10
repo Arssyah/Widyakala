@@ -52,8 +52,8 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="space-y-4">
-    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+  <section class="ui-data-card">
+    <div class="border-b border-slate-200 bg-slate-50/50 p-5">
       <div class="grid gap-4 sm:grid-cols-12">
         <div class="sm:col-span-6">
           <label for="sum-class" class="block text-xs font-semibold text-slate-700">Kelas</label>
@@ -81,11 +81,11 @@ onMounted(() => {
       >
         {{ errorMessage }}
       </div>
-    </section>
+    </div>
 
     <div
       v-if="loading"
-      class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500"
+      class="p-8 text-center text-sm text-slate-500"
     >
       Memuat rekap absensi...
     </div>
@@ -95,7 +95,7 @@ onMounted(() => {
       tabindex="0"
       role="region"
       aria-labelledby="summary-att-caption"
-      class="ui-table-wrap"
+      class="ui-table-wrap ui-table-wrap-flush"
     >
       <table class="ui-table ui-table-responsive">
         <caption id="summary-att-caption" class="visually-hidden">
@@ -141,5 +141,5 @@ onMounted(() => {
         </tbody>
       </table>
     </div>
-  </div>
+  </section>
 </template>

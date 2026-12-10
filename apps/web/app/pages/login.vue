@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { extractApiErrorMessage } from '~/types/auth';
+import { extractApiErrorMessage, resolveDefaultHomePath } from '~/types/auth';
 
 useHead({ title: 'Masuk' });
 
 const { tenant } = useTenant();
 const { login } = useAuth();
-const { runWithSplash } = useAuthSplash();
+const { splash, runWithSplash } = useAuthSplash();
 
+const loginIdInputRef = ref<HTMLInputElement | null>(null);
 const loginId = ref('');
 const password = ref('');
 const showPassword = ref(false);
@@ -19,6 +20,28 @@ const SCHOOL_HIGHLIGHTS = [
   'Perpustakaan, Inventaris & Persuratan',
 ];
 
+function focusLoginId(): void {
+  nextTick(() => {
+    loginIdInputRef.value?.focus();
+  });
+}
+
+onMounted(() => {
+  if (!splash.value.visible) {
+    focusLoginId();
+  }
+});
+
+// Focus after logout splash closes on SPA navigation to /login.
+watch(
+  () => splash.value.visible,
+  (visible) => {
+    if (!visible) {
+      focusLoginId();
+    }
+  },
+);
+
 function handleLoginIdInput(event: Event): void {
   const input = event.target as HTMLInputElement;
   loginId.value = input.value.toUpperCase();
@@ -30,7 +53,9 @@ async function handleSubmit(): Promise<void> {
 
   try {
     const loggedUser = await login(loginId.value, password.value);
-    const destination = loggedUser.mustChangePassword ? '/change-password' : '/';
+    const destination = loggedUser.mustChangePassword
+      ? '/change-password'
+      : resolveDefaultHomePath(loggedUser.roles);
     await runWithSplash({
       mode: 'login',
       accountName: loggedUser.fullName?.trim() || loggedUser.loginId,
@@ -163,9 +188,11 @@ async function handleSubmit(): Promise<void> {
             </label>
             <input
               id="loginId"
+              ref="loginIdInputRef"
               :value="loginId"
               name="loginId"
               type="text"
+              autofocus
               autocomplete="username"
               autocorrect="off"
               autocapitalize="characters"

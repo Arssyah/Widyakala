@@ -4,6 +4,10 @@ const { user, logout } = useAuth();
 const route = useRoute();
 
 const showHeader = computed(() => Boolean(user.value) && route.path !== '/login');
+const showBackButton = computed(
+  () => showHeader.value && !user.value?.mustChangePassword && route.path !== '/',
+);
+const isAdmin = computed(() => (user.value?.roles ?? []).includes('admin'));
 const accentColor = computed(() => tenant.value.primaryColor || '#1d4ed8');
 const profilePopoverRef = ref<HTMLElement | null>(null);
 const showPasswordDialog = ref(false);
@@ -96,10 +100,58 @@ const userInitials = computed(() => {
             </div>
           </NuxtLink>
 
+          <NuxtLink
+            v-if="showBackButton"
+            to="/"
+            class="ui-btn ui-btn-secondary ui-btn-sm group shrink-0 gap-1.5 rounded-xl px-2.5 sm:px-3"
+          >
+            <svg
+              aria-hidden="true"
+              class="h-4 w-4 text-slate-500 transition-transform group-hover:-translate-x-0.5 group-hover:text-slate-900"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+            <span class="hidden sm:inline">Kembali</span>
+          </NuxtLink>
+
+          <span
+            v-if="showBackButton"
+            aria-hidden="true"
+            class="hidden h-5 w-px shrink-0 bg-slate-200 sm:block"
+          />
+
           <HeaderQuickSearch v-if="!user?.mustChangePassword" />
         </div>
 
-        <div class="flex items-center">
+        <div class="flex items-center gap-2.5">
+          <NuxtLink
+            v-if="isAdmin && !user?.mustChangePassword"
+            to="/admin"
+            class="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-slate-800"
+          >
+            <svg
+              aria-hidden="true"
+              class="h-3.5 w-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span class="hidden sm:inline">Panel Admin</span>
+            <span class="sm:hidden">Admin</span>
+          </NuxtLink>
+
           <button
             type="button"
             popovertarget="profile-menu-popover"

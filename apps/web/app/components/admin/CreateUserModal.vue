@@ -105,10 +105,24 @@ async function handleSubmit(): Promise<void> {
         </h1>
         <button
           type="button"
-          class="min-h-9 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+          aria-label="Tutup"
+          title="Tutup"
+          class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
           @click="closeModal"
         >
-          Tutup
+          <svg
+            aria-hidden="true"
+            class="h-4.5 w-4.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="18" x2="6" y1="6" y2="18" />
+            <line x1="6" x2="18" y1="6" y2="18" />
+          </svg>
         </button>
       </div>
 
@@ -181,15 +195,15 @@ async function handleSubmit(): Promise<void> {
             <label
               v-for="role in props.roles"
               :key="role.id"
-              class="flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
+              class="ui-check-card"
             >
               <input
                 v-model="selectedRoleIds"
                 type="checkbox"
                 :value="role.id"
-                class="h-4 w-4 rounded border-slate-400"
+                class="h-4 w-4 shrink-0 rounded border-slate-400"
               />
-              <span>{{ role.name }}</span>
+              <span class="truncate">{{ role.name }}</span>
             </label>
           </div>
         </fieldset>
