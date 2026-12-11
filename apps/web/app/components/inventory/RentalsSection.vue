@@ -112,12 +112,12 @@ async function setStatus(id: string, status: RoomRentalStatus): Promise<void> {
       <form class="mt-4 space-y-3.5" @submit.prevent="createRental">
         <div>
           <label for="rnt-room" class="block text-xs font-semibold text-slate-700">Ruangan</label>
-          <select id="rnt-room" v-model="roomId" name="rentalRoomId" required class="ui-select mt-1">
+          <UiSelect id="rnt-room" v-model="roomId" name="rentalRoomId" required class="mt-1">
             <option value="" disabled>Pilih ruangan...</option>
             <option v-for="r in rentableRooms" :key="r.id" :value="r.id">
               {{ r.code }} — {{ r.name }} (kap. {{ r.capacity }})
             </option>
-          </select>
+          </UiSelect>
         </div>
 
         <div>

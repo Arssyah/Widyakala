@@ -7,6 +7,7 @@ import {
   HttpStatus,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   UseGuards,
 } from '@nestjs/common';
@@ -30,11 +31,15 @@ import {
   type StudentDirectoryItem,
   type TeacherDirectoryItem,
 } from './academic-people.service.js';
+import { BulkEnrollClassStudentsDto } from './dto/bulk-enroll-class-students.dto.js';
 import { CreateGuardianDto } from './dto/create-guardian.dto.js';
 import { CreateStudentDto } from './dto/create-student.dto.js';
 import { CreateTeacherDto } from './dto/create-teacher.dto.js';
 import { EnrollClassStudentDto } from './dto/enroll-class-student.dto.js';
 import { LinkStudentGuardianDto } from './dto/link-student-guardian.dto.js';
+import { UpdateGuardianDto } from './dto/update-guardian.dto.js';
+import { UpdateStudentDto } from './dto/update-student.dto.js';
+import { UpdateTeacherDto } from './dto/update-teacher.dto.js';
 
 @Controller('academic')
 @UseGuards(JwtAuthGuard, RolesGuard, AppAccessGuard)
@@ -61,6 +66,17 @@ export class AcademicPeopleController {
     return this.peopleService.createStudent(dto, actor.id);
   }
 
+  @Patch('students/:id')
+  @RequireRoles('admin')
+  async updateStudent(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateStudentDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ): Promise<{ student: StudentDirectoryItem }> {
+    const student = await this.peopleService.updateStudent(id, dto, actor.id);
+    return { student };
+  }
+
   @Get('teachers-directory')
   async listTeachersDirectory(): Promise<{ teachers: TeacherDirectoryItem[] }> {
     const teachers = await this.peopleService.listTeachersDirectory();
@@ -76,6 +92,17 @@ export class AcademicPeopleController {
     return this.peopleService.createTeacher(dto, actor.id);
   }
 
+  @Patch('teachers/:id')
+  @RequireRoles('admin')
+  async updateTeacher(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateTeacherDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ): Promise<{ teacher: TeacherDirectoryItem }> {
+    const teacher = await this.peopleService.updateTeacher(id, dto, actor.id);
+    return { teacher };
+  }
+
   @Get('guardians')
   async listGuardians(): Promise<{ guardians: GuardianDirectoryItem[] }> {
     const guardians = await this.guardiansService.listGuardians();
@@ -89,6 +116,17 @@ export class AcademicPeopleController {
     @CurrentUser() actor: AuthenticatedUser,
   ): Promise<{ guardian: GuardianDirectoryItem; temporaryPassword: string }> {
     return this.guardiansService.createGuardian(dto, actor.id);
+  }
+
+  @Patch('guardians/:id')
+  @RequireRoles('admin')
+  async updateGuardian(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateGuardianDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ): Promise<{ guardian: GuardianDirectoryItem }> {
+    const guardian = await this.guardiansService.updateGuardian(id, dto, actor.id);
+    return { guardian };
   }
 
   @Post('guardians/:id/reset-card')
@@ -147,6 +185,17 @@ export class AcademicPeopleController {
       actor.id,
     );
     return { student };
+  }
+
+  @Post('classes/:id/students/bulk')
+  @HttpCode(HttpStatus.OK)
+  @RequireRoles('admin')
+  async bulkEnrollClassStudents(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: BulkEnrollClassStudentsDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ): Promise<{ enrolledCount: number }> {
+    return this.enrollmentsService.bulkEnrollStudents(id, dto, actor.id);
   }
 
   @Delete('classes/:id/students/:studentId')

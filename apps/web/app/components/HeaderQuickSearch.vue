@@ -224,6 +224,14 @@ const ALL_MENU_ITEMS: SearchMenuItem[] = [
     roles: ['admin', 'staff', 'kepala_sekolah'],
   },
   {
+    id: 'approval-deletions',
+    label: 'Persetujuan Hapus Akun',
+    group: 'Persetujuan',
+    to: '/approvals/deletions',
+    keywords: 'persetujuan hapus akun kepala sekolah audit',
+    roles: ['kepala_sekolah', 'admin'],
+  },
+  {
     id: 'admin-overview',
     label: 'Ringkasan Panel Admin',
     group: 'Panel Admin',

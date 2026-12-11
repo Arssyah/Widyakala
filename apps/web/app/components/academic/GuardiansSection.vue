@@ -26,6 +26,7 @@ const errorMessage = ref('');
 const linkGuardianId = ref('');
 const linkStudentId = ref('');
 const linkRelation = ref('Orang Tua');
+const editingGuardian = ref<GuardianDirectoryItem | null>(null);
 
 const activeCard = ref<{
   guardian: GuardianDirectoryItem;
@@ -170,17 +171,17 @@ async function resetAndPrintCard(guardianId: string): Promise<void> {
               <label for="grd-student" class="block text-xs font-semibold text-slate-700">
                 Hubungkan Murid
               </label>
-              <select
+              <UiSelect
                 id="grd-student"
                 v-model="initialStudentId"
                 name="studentId"
-                class="ui-select mt-1"
+                class="mt-1"
               >
                 <option value="">Nanti saja</option>
                 <option v-for="s in props.students" :key="s.id" :value="s.id">
                   {{ s.fullName }} ({{ s.loginId }})
                 </option>
-              </select>
+              </UiSelect>
             </div>
             <div>
               <label for="grd-rel" class="block text-xs font-semibold text-slate-700">
@@ -214,21 +215,21 @@ async function resetAndPrintCard(guardianId: string): Promise<void> {
         <form class="mt-3 space-y-3" @submit.prevent="linkStudent">
           <div>
             <label for="lnk-grd" class="block text-xs font-semibold text-slate-700">Wali</label>
-            <select id="lnk-grd" v-model="linkGuardianId" name="linkGuardianId" required class="ui-select mt-1">
+            <UiSelect id="lnk-grd" v-model="linkGuardianId" name="linkGuardianId" required class="mt-1">
               <option value="" disabled>Pilih wali...</option>
               <option v-for="g in props.guardians" :key="g.id" :value="g.id">
                 {{ g.fullName }} ({{ g.loginId }})
               </option>
-            </select>
+            </UiSelect>
           </div>
           <div>
             <label for="lnk-stu" class="block text-xs font-semibold text-slate-700">Murid</label>
-            <select id="lnk-stu" v-model="linkStudentId" name="linkStudentId" required class="ui-select mt-1">
+            <UiSelect id="lnk-stu" v-model="linkStudentId" name="linkStudentId" required class="mt-1">
               <option value="" disabled>Pilih murid...</option>
               <option v-for="s in props.students" :key="s.id" :value="s.id">
                 {{ s.fullName }} ({{ s.loginId }})
               </option>
-            </select>
+            </UiSelect>
           </div>
           <div>
             <label for="lnk-rel" class="block text-xs font-semibold text-slate-700">Hubungan</label>
@@ -258,7 +259,7 @@ async function resetAndPrintCard(guardianId: string): Promise<void> {
               <th scope="col">Nama Wali</th>
               <th scope="col">No. HP</th>
               <th scope="col">Murid Terhubung</th>
-              <th v-if="props.canEdit" scope="col" class="text-right">Kartu Akun</th>
+              <th v-if="props.canEdit" scope="col" class="text-right">Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -295,28 +296,49 @@ async function resetAndPrintCard(guardianId: string): Promise<void> {
                 </div>
                 <span v-else class="text-slate-400">Belum terhubung</span>
               </td>
-              <td v-if="props.canEdit" data-label="Kartu Akun" class="text-right">
-                <TableIconButton
-                  tooltip="Reset Password & Cetak Kartu"
-                  :aria-label="`Reset password dan cetak kartu akun wali ${g.fullName}`"
-                  variant="primary"
-                  @click="resetAndPrintCard(g.id)"
-                >
-                  <svg
-                    aria-hidden="true"
-                    class="h-4 w-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
+              <td v-if="props.canEdit" data-label="Aksi" class="text-right">
+                <div class="inline-flex items-center justify-end gap-1.5">
+                  <TableIconButton
+                    tooltip="Edit Wali"
+                    :aria-label="`Edit data wali ${g.fullName}`"
+                    @click="editingGuardian = g"
                   >
-                    <polyline points="6 9 6 2 18 2 18 9" />
-                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                    <rect width="12" height="8" x="6" y="14" />
-                  </svg>
-                </TableIconButton>
+                    <svg
+                      aria-hidden="true"
+                      class="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
+                  </TableIconButton>
+                  <TableIconButton
+                    tooltip="Reset Password & Cetak Kartu"
+                    :aria-label="`Reset password dan cetak kartu akun wali ${g.fullName}`"
+                    variant="primary"
+                    @click="resetAndPrintCard(g.id)"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <polyline points="6 9 6 2 18 2 18 9" />
+                      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                      <rect width="12" height="8" x="6" y="14" />
+                    </svg>
+                  </TableIconButton>
+                </div>
               </td>
             </tr>
             <tr v-if="props.guardians.length === 0">
@@ -328,6 +350,13 @@ async function resetAndPrintCard(guardianId: string): Promise<void> {
         </table>
       </div>
     </section>
+
+    <AcademicGuardianEditDialog
+      v-if="editingGuardian"
+      :guardian="editingGuardian"
+      @close="editingGuardian = null"
+      @saved="emit('changed')"
+    />
 
     <AcademicGuardianAccountCardDialog
       v-if="activeCard"

@@ -8,10 +8,13 @@ const props = defineProps<{
 const emit = defineEmits<{
   close: [];
   deleted: [user: UserSummary];
+  requested: [user: UserSummary];
 }>();
 
 const dialogRef = ref<HTMLDialogElement | null>(null);
 const deleting = ref(false);
+const requesting = ref(false);
+const reason = ref('');
 const errorMessage = ref('');
 
 const USER_TYPE_LABELS: Record<string, string> = {
@@ -72,6 +75,33 @@ function handleCancel(): void {
     return;
   }
   dialogRef.value?.close();
+}
+
+async function submitDeletionRequest(): Promise<void> {
+  if (requesting.value || deleting.value) return;
+  if (!reason.value.trim()) {
+    errorMessage.value = 'Isi alasan penghapusan untuk diajukan ke Kepala Sekolah.';
+    return;
+  }
+  requesting.value = true;
+  errorMessage.value = '';
+  try {
+    await $fetch('/api/v1/user-deletion-requests', {
+      method: 'POST',
+      body: {
+        targetUserId: props.user.id,
+        reason: reason.value.trim(),
+      },
+    });
+    requesting.value = false;
+    emit('requested', props.user);
+  } catch (err) {
+    errorMessage.value = extractApiErrorMessage(
+      err,
+      'Gagal mengajukan permohonan hapus akun.',
+    );
+    requesting.value = false;
+  }
 }
 
 async function confirmDelete(): Promise<void> {
@@ -153,6 +183,19 @@ async function confirmDelete(): Promise<void> {
         </div>
       </div>
 
+      <div class="mt-4 w-full text-left">
+        <label for="delete-reason" class="ui-label text-xs">
+          Alasan Penghapusan (wajib untuk persetujuan Kepala Sekolah)
+        </label>
+        <input
+          id="delete-reason"
+          v-model="reason"
+          type="text"
+          class="ui-input text-sm"
+          placeholder="Contoh: Murid pindah sekolah / akun duplikat"
+        >
+      </div>
+
       <div
         v-if="errorMessage"
         role="alert"
@@ -161,24 +204,34 @@ async function confirmDelete(): Promise<void> {
         {{ errorMessage }}
       </div>
 
-      <div class="mt-7 grid w-full grid-cols-2 gap-3.5">
+      <div class="mt-6 flex w-full flex-col gap-2.5">
         <button
           type="button"
-          autofocus
-          :disabled="deleting"
-          class="ui-btn ui-btn-secondary min-h-11 w-full rounded-2xl border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 disabled:opacity-50"
-          @click="handleCancel"
+          :disabled="deleting || requesting"
+          class="ui-btn min-h-11 w-full rounded-2xl bg-amber-600 font-semibold text-white shadow-xs transition hover:bg-amber-700 disabled:opacity-50"
+          @click="submitDeletionRequest"
         >
-          Batal
+          <span>{{ requesting ? 'Mengajukan...' : 'Ajukan Persetujuan Kepala Sekolah' }}</span>
         </button>
-        <button
-          type="button"
-          :disabled="deleting"
-          class="ui-btn min-h-11 w-full rounded-2xl bg-rose-600 font-semibold text-white shadow-xs transition hover:bg-rose-700 disabled:opacity-50"
-          @click="confirmDelete"
-        >
-          <span>{{ deleting ? 'Menghapus...' : 'Hapus Permanen' }}</span>
-        </button>
+        <div class="grid w-full grid-cols-2 gap-3">
+          <button
+            type="button"
+            autofocus
+            :disabled="deleting || requesting"
+            class="ui-btn ui-btn-secondary min-h-11 w-full rounded-2xl border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+            @click="handleCancel"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            :disabled="deleting || requesting"
+            class="ui-btn min-h-11 w-full rounded-2xl bg-rose-600 font-semibold text-white shadow-xs transition hover:bg-rose-700 disabled:opacity-50"
+            @click="confirmDelete"
+          >
+            <span>{{ deleting ? 'Menghapus...' : 'Hapus Langsung (Dev)' }}</span>
+          </button>
+        </div>
       </div>
     </div>
   </dialog>

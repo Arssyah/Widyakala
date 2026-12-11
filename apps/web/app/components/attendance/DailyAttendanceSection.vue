@@ -126,19 +126,19 @@ async function saveDaily(): Promise<void> {
           <label for="att-class" class="block text-xs font-semibold text-slate-700">
             Pilih Kelas
           </label>
-          <select id="att-class" v-model="selectedClassId" name="classId" class="ui-select mt-1">
+          <UiSelect id="att-class" v-model="selectedClassId" name="classId" class="mt-1">
             <option value="" disabled>Pilih kelas...</option>
             <option v-for="c in props.classes" :key="c.id" :value="c.id">
               {{ c.name }} ({{ c.academicYearName }})
             </option>
-          </select>
+          </UiSelect>
         </div>
 
         <div class="sm:col-span-3">
           <label for="att-date" class="block text-xs font-semibold text-slate-700">
             Tanggal
           </label>
-          <input id="att-date" v-model="selectedDate" type="date" class="ui-input mt-1 text-xs" />
+          <UiDatePicker id="att-date" v-model="selectedDate" class="mt-1" />
         </div>
 
         <div class="flex flex-wrap items-end justify-end gap-2 sm:col-span-4">

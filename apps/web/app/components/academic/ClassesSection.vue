@@ -7,6 +7,7 @@ import type {
   TeacherOption,
 } from '~/types/academic';
 import { extractApiErrorMessage } from '~/types/auth';
+import { resolveSchoolLevelMeta } from '~/utils/school-levels';
 
 const props = defineProps<{
   years: AcademicYearItem[];
@@ -23,11 +24,12 @@ const emit = defineEmits<{
 
 const { tenant } = useTenant();
 const toast = useToast();
+const levelMeta = computed(() => resolveSchoolLevelMeta(tenant.value.levelCode));
 const selectedYearId = ref(
   props.years.find((y) => y.isActive)?.id ?? props.years[0]?.id ?? '',
 );
 const className = ref('');
-const gradeNumber = ref(1);
+const gradeNumber = ref(levelMeta.value.defaultGrade);
 const homeroomTeacherId = ref('');
 const submitting = ref(false);
 const errorMessage = ref('');
@@ -116,18 +118,18 @@ async function updateHomeroom(c: SchoolClassItem, teacherId: string): Promise<vo
           <label for="cls-year" class="block text-xs font-semibold text-slate-700">
             Tahun Ajaran
           </label>
-          <select
+          <UiSelect
             id="cls-year"
             v-model="selectedYearId"
             name="academicYearId"
             required
-            class="ui-select mt-1"
+            class="mt-1"
           >
             <option value="" disabled>Pilih tahun ajaran...</option>
             <option v-for="y in props.years" :key="y.id" :value="y.id">
               {{ y.name }} {{ y.isActive ? '(Aktif)' : '' }}
             </option>
-          </select>
+          </UiSelect>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -146,7 +148,7 @@ async function updateHomeroom(c: SchoolClassItem, teacherId: string): Promise<vo
           </div>
           <div>
             <label for="cls-grade" class="block text-xs font-semibold text-slate-700">
-              Tingkat
+              Tingkat ({{ levelMeta.gradeRangeLabel }})
             </label>
             <input
               id="cls-grade"
@@ -164,17 +166,17 @@ async function updateHomeroom(c: SchoolClassItem, teacherId: string): Promise<vo
           <label for="cls-homeroom" class="block text-xs font-semibold text-slate-700">
             Wali Kelas
           </label>
-          <select
+          <UiSelect
             id="cls-homeroom"
             v-model="homeroomTeacherId"
             name="homeroomTeacherId"
-            class="ui-select mt-1"
+            class="mt-1"
           >
             <option value="">Belum ditetapkan</option>
             <option v-for="t in props.teachers" :key="t.id" :value="t.id">
               {{ t.fullName }} ({{ t.loginId }})
             </option>
-          </select>
+          </UiSelect>
         </div>
 
         <button
@@ -216,19 +218,20 @@ async function updateHomeroom(c: SchoolClassItem, teacherId: string): Promise<vo
                 </span>
               </td>
               <td data-label="Wali Kelas">
-                <select
+                <UiSelect
                   v-if="props.canEdit"
-                  :value="c.homeroomTeacherId ?? ''"
+                  :model-value="c.homeroomTeacherId ?? ''"
                   :name="`homeroom-${c.id}`"
                   :aria-label="`Wali kelas ${c.name}`"
-                  class="ui-select ui-select-sm max-w-[13rem]"
-                  @change="updateHomeroom(c, ($event.target as HTMLSelectElement).value)"
+                  size="sm"
+                  class="max-w-[13rem]"
+                  @update:model-value="updateHomeroom(c, $event)"
                 >
                   <option value="">Belum ditetapkan</option>
                   <option v-for="t in props.teachers" :key="t.id" :value="t.id">
                     {{ t.fullName }}
                   </option>
-                </select>
+                </UiSelect>
                 <span v-else class="text-xs text-slate-700">
                   {{ c.homeroomTeacherName ?? 'Belum ditetapkan' }}
                 </span>

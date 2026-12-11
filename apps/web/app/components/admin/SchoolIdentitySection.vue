@@ -1,11 +1,20 @@
 <script setup lang="ts">
 import type { PublicTenantInfo } from '~/composables/useTenant';
 import { extractApiErrorMessage } from '~/types/auth';
+import { SCHOOL_LEVEL_PRESETS } from '~/utils/school-levels';
 
 const { tenant, fetchTenant } = useTenant();
 const toast = useToast();
 
 const schoolName = ref(tenant.value.name);
+const selectedPreset = ref(
+  SCHOOL_LEVEL_PRESETS.some(
+    (p) => p.code.toUpperCase() === (tenant.value.levelCode || '').toUpperCase(),
+  )
+    ? tenant.value.levelCode
+    : 'CUSTOM',
+);
+const customLevelCode = ref(tenant.value.levelCode || 'SD');
 const savingName = ref(false);
 const nameError = ref('');
 
@@ -16,12 +25,23 @@ const uploadingLogo = ref(false);
 const logoError = ref('');
 
 watch(
-  () => tenant.value.name,
-  (next) => {
+  () => [tenant.value.name, tenant.value.levelCode] as const,
+  ([nextName, nextLevel]) => {
     if (!savingName.value) {
-      schoolName.value = next;
+      schoolName.value = nextName;
+      const matched = SCHOOL_LEVEL_PRESETS.find(
+        (p) => p.code.toUpperCase() === (nextLevel || '').toUpperCase(),
+      );
+      selectedPreset.value = matched ? matched.code : 'CUSTOM';
+      customLevelCode.value = nextLevel || 'SD';
     }
   },
+);
+
+const effectiveLevelCode = computed(() =>
+  selectedPreset.value === 'CUSTOM'
+    ? customLevelCode.value.trim().toUpperCase()
+    : selectedPreset.value.toUpperCase(),
 );
 
 onBeforeUnmount(() => {
@@ -32,16 +52,26 @@ onBeforeUnmount(() => {
 
 async function saveSchoolName(): Promise<void> {
   nameError.value = '';
+  if (!effectiveLevelCode.value) {
+    nameError.value = 'Kode jenjang sekolah wajib diisi.';
+    return;
+  }
   savingName.value = true;
   try {
     await $fetch<PublicTenantInfo>('/api/v1/tenant', {
       method: 'PATCH',
-      body: { name: schoolName.value },
+      body: {
+        name: schoolName.value,
+        levelCode: effectiveLevelCode.value,
+      },
     });
     await fetchTenant();
-    toast.success('Nama sekolah diperbarui', 'Identitas nama sekolah berhasil disimpan.');
+    toast.success(
+      'Identitas sekolah diperbarui',
+      `Nama dan jenjang (${effectiveLevelCode.value}) berhasil disimpan.`,
+    );
   } catch (err) {
-    nameError.value = extractApiErrorMessage(err, 'Gagal memperbarui nama sekolah.');
+    nameError.value = extractApiErrorMessage(err, 'Gagal memperbarui identitas sekolah.');
   } finally {
     savingName.value = false;
   }
@@ -113,9 +143,9 @@ async function uploadLogo(): Promise<void> {
 <template>
   <div class="grid gap-6 lg:grid-cols-12">
     <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-6">
-      <h2 class="text-base font-bold text-slate-900">Nama Sekolah</h2>
+      <h2 class="text-base font-bold text-slate-900">Nama & Jenjang Sekolah</h2>
       <p class="mt-1 text-xs text-slate-500">
-        Nama ini tampil di halaman login, bilah navigasi, dan judul tab browser.
+        Nama dan jenjang ini tampil di halaman login, bilah navigasi, halaman publik, dan bawaan data akademik.
       </p>
 
       <div
@@ -137,17 +167,50 @@ async function uploadLogo(): Promise<void> {
             type="text"
             maxlength="120"
             required
-            placeholder="Contoh: SD Negeri 01 Nusantara"
+            placeholder="Contoh: Sekolah Nusantara"
             class="ui-input mt-1.5"
           />
         </div>
 
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label for="school-level-select" class="block text-xs font-semibold text-slate-700">
+              Jenjang Pendidikan
+            </label>
+            <UiSelect
+              id="school-level-select"
+              v-model="selectedPreset"
+              class="mt-1.5"
+            >
+              <option v-for="p in SCHOOL_LEVEL_PRESETS" :key="p.code" :value="p.code">
+                {{ p.label }}
+              </option>
+              <option value="CUSTOM">Lainnya (Tulis Sendiri)</option>
+            </UiSelect>
+          </div>
+
+          <div v-if="selectedPreset === 'CUSTOM'">
+            <label for="school-level-custom" class="block text-xs font-semibold text-slate-700">
+              Kode Jenjang Kustom
+            </label>
+            <input
+              id="school-level-custom"
+              v-model.trim="customLevelCode"
+              type="text"
+              maxlength="16"
+              required
+              placeholder="Contoh: SDIT / PESANTREN"
+              class="ui-input mt-1.5 uppercase"
+            />
+          </div>
+        </div>
+
         <button
           type="submit"
-          :disabled="savingName || !schoolName.trim()"
+          :disabled="savingName || !schoolName.trim() || !effectiveLevelCode"
           class="ui-btn ui-btn-primary"
         >
-          {{ savingName ? 'Menyimpan...' : 'Simpan Nama Sekolah' }}
+          {{ savingName ? 'Menyimpan...' : 'Simpan Identitas Sekolah' }}
         </button>
       </form>
     </section>

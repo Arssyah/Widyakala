@@ -231,7 +231,7 @@ function appCategory(code: string): string {
             v-else
             class="inline-block text-xs font-medium text-slate-500"
           >
-            Halaman modul akan hadir pada tahap berikutnya
+            Halaman modul segera tersedia
           </span>
         </div>
       </article>

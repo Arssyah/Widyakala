@@ -126,12 +126,12 @@ async function deleteItem(id: string): Promise<void> {
 
         <div>
           <label for="itm-room" class="block text-xs font-semibold text-slate-700">Lokasi Ruangan</label>
-          <select id="itm-room" v-model="roomId" name="roomId" class="ui-select mt-1">
+          <UiSelect id="itm-room" v-model="roomId" name="roomId" class="mt-1">
             <option value="">Gudang / Umum</option>
             <option v-for="r in props.rooms" :key="r.id" :value="r.id">
               {{ r.code }} — {{ r.name }}
             </option>
-          </select>
+          </UiSelect>
         </div>
 
         <div class="grid grid-cols-3 gap-2.5">
@@ -151,11 +151,11 @@ async function deleteItem(id: string): Promise<void> {
 
         <div>
           <label for="itm-cond" class="block text-xs font-semibold text-slate-700">Kondisi</label>
-          <select id="itm-cond" v-model="condition" name="condition" class="ui-select mt-1">
+          <UiSelect id="itm-cond" v-model="condition" name="condition" class="mt-1">
             <option value="baik">Baik</option>
             <option value="rusak_ringan">Rusak Ringan</option>
             <option value="rusak_berat">Rusak Berat</option>
-          </select>
+          </UiSelect>
         </div>
 
         <button type="submit" :disabled="submitting" class="ui-btn ui-btn-primary w-full">

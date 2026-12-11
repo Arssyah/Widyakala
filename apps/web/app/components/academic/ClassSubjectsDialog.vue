@@ -112,28 +112,60 @@ async function removeAssignment(itemId: string): Promise<void> {
     ref="dialogRef"
     closedby="any"
     aria-labelledby="class-subjects-dialog-title"
-    class="m-auto max-h-[90vh] w-[min(38rem,calc(100vw-2rem))] overflow-y-auto rounded-3xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl"
+    class="ui-modal w-[min(38rem,calc(100vw-2rem))]"
     @close="emit('close')"
   >
-    <div class="p-6 sm:p-7">
-      <div class="mb-4 flex items-start justify-between gap-3">
+    <header class="ui-modal-header">
+      <div class="flex items-start gap-3">
+        <div aria-hidden="true" class="ui-modal-icon">
+          <svg
+            class="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+          </svg>
+        </div>
         <div>
-          <h1 id="class-subjects-dialog-title" class="text-lg font-bold text-slate-900">
+          <h1 id="class-subjects-dialog-title" class="text-base font-bold text-slate-900 sm:text-lg">
             Mata Pelajaran Kelas {{ props.schoolClass.name }}
           </h1>
-          <p class="text-xs text-slate-500">
+          <p class="mt-0.5 text-xs text-slate-500">
             Tahun ajaran {{ props.schoolClass.academicYearName }} · Tingkat {{ props.schoolClass.gradeNumber }}
           </p>
         </div>
-        <button
-          type="button"
-          autofocus
-          class="ui-btn ui-btn-ghost ui-btn-sm"
-          @click="dialogRef?.close()"
-        >
-          Tutup
-        </button>
       </div>
+
+      <button
+        type="button"
+        autofocus
+        aria-label="Tutup"
+        title="Tutup"
+        class="ui-modal-close"
+        @click="dialogRef?.close()"
+      >
+        <svg
+          aria-hidden="true"
+          class="h-4.5 w-4.5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="18" x2="6" y1="6" y2="18" />
+          <line x1="6" x2="18" y1="6" y2="18" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="ui-modal-body">
 
       <div
         v-if="errorMessage"
@@ -142,57 +174,6 @@ async function removeAssignment(itemId: string): Promise<void> {
       >
         {{ errorMessage }}
       </div>
-
-      <form
-        v-if="props.canEdit"
-        class="mb-5 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-12"
-        @submit.prevent="saveAssignment"
-      >
-        <div class="sm:col-span-5">
-          <label for="cs-subject" class="block text-xs font-semibold text-slate-700">
-            Mata Pelajaran
-          </label>
-          <select
-            id="cs-subject"
-            v-model="selectedSubjectId"
-            name="subjectId"
-            required
-            class="ui-select ui-select-sm mt-1"
-          >
-            <option value="" disabled>Pilih mapel...</option>
-            <option v-for="s in props.subjects" :key="s.id" :value="s.id">
-              {{ s.code }} — {{ s.name }}
-            </option>
-          </select>
-        </div>
-
-        <div class="sm:col-span-5">
-          <label for="cs-teacher" class="block text-xs font-semibold text-slate-700">
-            Guru Pengampu
-          </label>
-          <select
-            id="cs-teacher"
-            v-model="selectedTeacherId"
-            name="teacherId"
-            class="ui-select ui-select-sm mt-1"
-          >
-            <option value="">Belum ditetapkan</option>
-            <option v-for="t in props.teachers" :key="t.id" :value="t.id">
-              {{ t.fullName }} ({{ t.loginId }})
-            </option>
-          </select>
-        </div>
-
-        <div class="flex items-end sm:col-span-2">
-          <button
-            type="submit"
-            :disabled="submitting || props.subjects.length === 0"
-            class="ui-btn ui-btn-primary ui-btn-sm w-full"
-          >
-            Simpan
-          </button>
-        </div>
-      </form>
 
       <div v-if="loading" class="py-6 text-center text-xs text-slate-500">
         Memuat mata pelajaran kelas...
@@ -228,6 +209,72 @@ async function removeAssignment(itemId: string): Promise<void> {
           Belum ada mata pelajaran ditetapkan untuk kelas ini.
         </div>
       </div>
+
+      <form
+        v-if="props.canEdit"
+        class="mt-5 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-12"
+        @submit.prevent="saveAssignment"
+      >
+        <div class="sm:col-span-5">
+          <label for="cs-subject" class="block text-xs font-semibold text-slate-700">
+            Mata Pelajaran
+          </label>
+          <UiSelect
+            id="cs-subject"
+            v-model="selectedSubjectId"
+            name="subjectId"
+            size="sm"
+            required
+            class="mt-1"
+          >
+            <option value="" disabled>Pilih mapel...</option>
+            <option v-for="s in props.subjects" :key="s.id" :value="s.id">
+              {{ s.code }} — {{ s.name }}
+            </option>
+          </UiSelect>
+        </div>
+
+        <div class="sm:col-span-5">
+          <label for="cs-teacher" class="block text-xs font-semibold text-slate-700">
+            Guru Pengampu
+          </label>
+          <UiSelect
+            id="cs-teacher"
+            v-model="selectedTeacherId"
+            name="teacherId"
+            size="sm"
+            class="mt-1"
+          >
+            <option value="">Belum ditetapkan</option>
+            <option v-for="t in props.teachers" :key="t.id" :value="t.id">
+              {{ t.fullName }} ({{ t.loginId }})
+            </option>
+          </UiSelect>
+        </div>
+
+        <div class="flex items-end sm:col-span-2">
+          <button
+            type="submit"
+            :disabled="submitting || props.subjects.length === 0"
+            class="ui-btn ui-btn-primary ui-btn-sm w-full"
+          >
+            Simpan
+          </button>
+        </div>
+      </form>
     </div>
+
+    <footer class="ui-modal-footer justify-between">
+      <p class="tabular-nums text-xs text-slate-500">
+        Total: <strong class="text-slate-800">{{ items.length }}</strong> mata pelajaran
+      </p>
+      <button
+        type="button"
+        class="ui-btn ui-btn-secondary ui-btn-sm"
+        @click="dialogRef?.close()"
+      >
+        Tutup
+      </button>
+    </footer>
   </dialog>
 </template>

@@ -82,22 +82,22 @@ async function deleteLog(id: string): Promise<void> {
       <form class="mt-4 space-y-3.5" @submit.prevent="createLog">
         <div>
           <label for="rd-stu" class="block text-xs font-semibold text-slate-700">Murid</label>
-          <select id="rd-stu" v-model="studentId" name="readingStudentId" required class="ui-select mt-1">
+          <UiSelect id="rd-stu" v-model="studentId" name="readingStudentId" required class="mt-1">
             <option value="" disabled>Pilih murid...</option>
             <option v-for="s in props.students" :key="s.id" :value="s.id">
               {{ s.fullName }} ({{ s.loginId }})
             </option>
-          </select>
+          </UiSelect>
         </div>
 
         <div>
           <label for="rd-book" class="block text-xs font-semibold text-slate-700">Buku Katalog (Opsional)</label>
-          <select id="rd-book" v-model="bookId" name="readingBookId" class="ui-select mt-1">
+          <UiSelect id="rd-book" v-model="bookId" name="readingBookId" class="mt-1">
             <option value="">Tulis judul manual</option>
             <option v-for="b in props.books" :key="b.id" :value="b.id">
               {{ b.code }} — {{ b.title }}
             </option>
-          </select>
+          </UiSelect>
         </div>
 
         <div v-if="!bookId">
@@ -107,7 +107,7 @@ async function deleteLog(id: string): Promise<void> {
 
         <div>
           <label for="rd-date" class="block text-xs font-semibold text-slate-700">Tanggal Baca</label>
-          <input id="rd-date" v-model="readOn" type="date" required class="ui-input mt-1 text-xs" />
+          <UiDatePicker id="rd-date" v-model="readOn" required class="mt-1" />
         </div>
 
         <div>

@@ -157,11 +157,11 @@ function downloadCredentialsCsv(): void {
           <label for="imp-type" class="block text-xs font-semibold text-slate-700">
             Jenis Data Induk
           </label>
-          <select id="imp-type" v-model="entityType" name="entityType" class="ui-select mt-1">
+          <UiSelect id="imp-type" v-model="entityType" name="entityType" class="mt-1">
             <option value="students">Murid (NIS, Nama, L/P, Tgl Lahir, Kelas)</option>
             <option value="teachers">Guru (ID Guru, Nama)</option>
             <option value="guardians">Wali Murid (Nama, No. HP, NIS Murid, Hubungan)</option>
-          </select>
+          </UiSelect>
         </div>
 
         <div class="sm:col-span-5">

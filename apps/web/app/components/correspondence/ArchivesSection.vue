@@ -137,7 +137,7 @@ function formatSize(bytes: number): string {
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label class="ui-label">Tanggal Dokumen</label>
-          <input v-model="form.documentDate" type="date" class="ui-input" required>
+          <UiDatePicker v-model="form.documentDate" required />
         </div>
         <div>
           <label class="ui-label">Masa Simpan (Tahun)</label>
@@ -152,12 +152,12 @@ function formatSize(bytes: number): string {
         </div>
         <div>
           <label class="ui-label">Tautkan ke Surat (Opsional)</label>
-          <select v-model="form.letterId" class="ui-input">
+          <UiSelect v-model="form.letterId">
             <option value="">-- Tidak ditautkan --</option>
             <option v-for="l in props.letters" :key="l.id" :value="l.id">
               {{ l.letterNumber }} — {{ l.subject }}
             </option>
-          </select>
+          </UiSelect>
         </div>
         <div>
           <label class="ui-label">File Dokumen (PDF/JPG/PNG)</label>

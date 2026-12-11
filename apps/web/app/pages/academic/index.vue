@@ -116,13 +116,7 @@ onMounted(() => {
   <div class="space-y-5">
     <section class="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm">
       <div>
-        <span
-          class="inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold"
-          style="background-color: var(--brand-tint); color: var(--brand-primary)"
-        >
-          Tahap 1 · Data Induk Sekolah
-        </span>
-        <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">
           Data Induk Akademik
         </h1>
         <p class="mt-1 text-sm text-slate-600">

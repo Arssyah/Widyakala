@@ -9,9 +9,9 @@ const route = useRoute();
 const router = useRouter();
 const { tenant } = useTenant();
 
-useHead(() => ({
-  title: `Profil Sekolah, PPDB & Loker — ${tenant.value?.name || 'Sekolah'}`,
-}));
+useHead({
+  title: 'Profil Sekolah, PPDB & Loker',
+});
 
 type TabId = 'ppdb' | 'profile' | 'jobs';
 
@@ -55,9 +55,6 @@ const jobs = computed(() => jobsRes.value?.jobs ?? []);
   <div class="space-y-6">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">
-          Humas & Publik
-        </p>
         <h1 class="text-2xl font-bold tracking-tight text-slate-900">
           Profil Sekolah, PPDB & Info Lowongan
         </h1>

@@ -16,6 +16,7 @@ const loginId = ref('');
 const fullName = ref('');
 const submitting = ref(false);
 const errorMessage = ref('');
+const editingTeacher = ref<TeacherDirectoryItem | null>(null);
 const createdCreds = ref<{
   loginId: string;
   fullName: string;
@@ -141,6 +142,7 @@ async function createTeacher(): Promise<void> {
               <th scope="col">Nama Guru</th>
               <th scope="col">Wali Kelas</th>
               <th scope="col">Status</th>
+              <th v-if="props.canEdit" scope="col" class="text-right">Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -168,9 +170,30 @@ async function createTeacher(): Promise<void> {
                   {{ t.isActive ? 'Aktif' : 'Nonaktif' }}
                 </span>
               </td>
+              <td v-if="props.canEdit" data-label="Aksi" class="text-right">
+                <TableIconButton
+                  tooltip="Edit Guru"
+                  :aria-label="`Edit data guru ${t.fullName}`"
+                  @click="editingTeacher = t"
+                >
+                  <svg
+                    aria-hidden="true"
+                    class="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                  </svg>
+                </TableIconButton>
+              </td>
             </tr>
             <tr v-if="props.teachers.length === 0">
-              <td colspan="4" class="px-4 py-8 text-center text-sm text-slate-500">
+              <td :colspan="props.canEdit ? 5 : 4" class="px-4 py-8 text-center text-sm text-slate-500">
                 Belum ada guru terdaftar.
               </td>
             </tr>
@@ -178,5 +201,12 @@ async function createTeacher(): Promise<void> {
         </table>
       </div>
     </section>
+
+    <AcademicTeacherEditDialog
+      v-if="editingTeacher"
+      :teacher="editingTeacher"
+      @close="editingTeacher = null"
+      @saved="emit('changed')"
+    />
   </div>
 </template>

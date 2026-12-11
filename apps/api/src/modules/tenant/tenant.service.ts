@@ -126,16 +126,30 @@ export class TenantService {
       throw new BadRequestException('Nama sekolah wajib diisi');
     }
 
+    const nextLevelCode = dto.levelCode
+      ? dto.levelCode.trim().toUpperCase()
+      : this.tenant.levelCode;
     const previousName = this.tenant.name;
-    this.writeTenantJsonPatch({ name: nextName });
-    this.tenant = { ...this.tenant, name: nextName };
+    const previousLevelCode = this.tenant.levelCode;
+
+    this.writeTenantJsonPatch({ name: nextName, levelCode: nextLevelCode });
+    this.tenant = {
+      ...this.tenant,
+      name: nextName,
+      levelCode: nextLevelCode,
+    };
 
     await this.auditService.record({
       actorUserId,
       action: 'tenant.identity_updated',
       entity: 'tenant',
       entityId: this.tenant.code,
-      meta: { previousName, nextName },
+      meta: {
+        previousName,
+        nextName,
+        previousLevelCode,
+        nextLevelCode,
+      },
     });
 
     return this.getPublicTenant();

@@ -57,20 +57,20 @@ onMounted(() => {
       <div class="grid gap-4 sm:grid-cols-12">
         <div class="sm:col-span-6">
           <label for="sum-class" class="block text-xs font-semibold text-slate-700">Kelas</label>
-          <select id="sum-class" v-model="selectedClassId" name="summaryClassId" class="ui-select mt-1">
+          <UiSelect id="sum-class" v-model="selectedClassId" name="summaryClassId" class="mt-1">
             <option value="" disabled>Pilih kelas...</option>
             <option v-for="c in props.classes" :key="c.id" :value="c.id">
               {{ c.name }} ({{ c.academicYearName }})
             </option>
-          </select>
+          </UiSelect>
         </div>
         <div class="sm:col-span-3">
           <label for="sum-from" class="block text-xs font-semibold text-slate-700">Dari Tanggal</label>
-          <input id="sum-from" v-model="fromDate" type="date" class="ui-input mt-1 text-xs" />
+          <UiDatePicker id="sum-from" v-model="fromDate" class="mt-1" />
         </div>
         <div class="sm:col-span-3">
           <label for="sum-to" class="block text-xs font-semibold text-slate-700">Sampai Tanggal</label>
-          <input id="sum-to" v-model="toDate" type="date" class="ui-input mt-1 text-xs" />
+          <UiDatePicker id="sum-to" v-model="toDate" class="mt-1" />
         </div>
       </div>
 

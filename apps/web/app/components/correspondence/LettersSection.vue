@@ -130,19 +130,19 @@ function printPreview() {
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label class="ui-label">Template (Opsional)</label>
-          <select v-model="form.templateId" class="ui-input">
+          <UiSelect v-model="form.templateId">
             <option value="">-- Tulis manual --</option>
             <option v-for="t in props.templates" :key="t.id" :value="t.id">
               {{ t.code }} — {{ t.name }}
             </option>
-          </select>
+          </UiSelect>
         </div>
         <div>
           <label class="ui-label">Jenis</label>
-          <select v-model="form.direction" class="ui-input">
+          <UiSelect v-model="form.direction">
             <option value="outgoing">Surat Keluar</option>
             <option value="incoming">Surat Masuk</option>
-          </select>
+          </UiSelect>
         </div>
         <div>
           <label class="ui-label">Nomor Surat (Kosongkan = Otomatis)</label>
@@ -155,7 +155,7 @@ function printPreview() {
         </div>
         <div>
           <label class="ui-label">Tanggal Surat</label>
-          <input v-model="form.letterDate" type="date" class="ui-input" required>
+          <UiDatePicker v-model="form.letterDate" required />
         </div>
       </div>
 

@@ -38,6 +38,7 @@ import { GradeEntry } from '../modules/report-card/entities/grade-entry.entity.j
 import { GradingPeriod } from '../modules/report-card/entities/grading-period.entity.js';
 import { ReportCard } from '../modules/report-card/entities/report-card.entity.js';
 import { SubjectKkm } from '../modules/report-card/entities/subject-kkm.entity.js';
+import { UserDeletionRequest } from '../modules/users/entities/user-deletion-request.entity.js';
 import { User } from '../modules/users/entities/user.entity.js';
 import { loadRootEnv, requireEnv } from './env.js';
 
@@ -67,6 +68,7 @@ export function buildDatabaseOptions(): DataSourceOptions {
     database: requireEnv('DB_NAME'),
     entities: [
       User,
+      UserDeletionRequest,
       AuthSession,
       AuditLog,
       Role,

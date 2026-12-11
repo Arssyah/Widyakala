@@ -127,29 +127,29 @@ async function saveGrades(): Promise<void> {
       <div class="grid gap-4 sm:grid-cols-12">
         <div class="sm:col-span-4">
           <label for="grd-cls" class="block text-xs font-semibold text-slate-700">Kelas</label>
-          <select id="grd-cls" v-model="selectedClassId" name="gradeClassId" class="ui-select mt-1">
+          <UiSelect id="grd-cls" v-model="selectedClassId" name="gradeClassId" class="mt-1">
             <option value="" disabled>Pilih kelas...</option>
             <option v-for="c in props.classes" :key="c.id" :value="c.id">
               {{ c.name }} ({{ c.academicYearName }})
             </option>
-          </select>
+          </UiSelect>
         </div>
 
         <div class="sm:col-span-5">
           <label for="grd-subj" class="block text-xs font-semibold text-slate-700">
             Mata Pelajaran Kelas
           </label>
-          <select
+          <UiSelect
             id="grd-subj"
             v-model="selectedClassSubjectId"
             name="classSubjectId"
-            class="ui-select mt-1"
+            class="mt-1"
           >
             <option value="" disabled>Pilih mapel...</option>
             <option v-for="cs in classSubjects" :key="cs.id" :value="cs.id">
               {{ cs.subjectCode }} — {{ cs.subjectName }}
             </option>
-          </select>
+          </UiSelect>
         </div>
 
         <div class="flex items-end justify-end sm:col-span-3">

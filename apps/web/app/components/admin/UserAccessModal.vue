@@ -152,30 +152,14 @@ async function handleSave(): Promise<void> {
     ref="dialogRef"
     closedby="any"
     aria-labelledby="user-access-dialog-title"
-    class="m-auto max-h-[90vh] w-[min(60rem,calc(100vw-2rem))] overflow-y-auto rounded-3xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl"
+    class="ui-modal w-[min(60rem,calc(100vw-2rem))]"
     @close="emit('close')"
   >
-    <div class="p-6 sm:p-7">
-      <div class="mb-5 flex items-start justify-between gap-3">
-        <div>
-          <h1 id="user-access-dialog-title" class="text-lg font-bold text-slate-900">
-            Atur Peran & Pengecualian Akses
-          </h1>
-          <p class="mt-0.5 text-xs text-slate-500">
-            {{ props.user.fullName }} (<span class="font-mono">{{ props.user.loginId }}</span>)
-          </p>
-        </div>
-        <button
-          type="button"
-          autofocus
-          aria-label="Tutup"
-          title="Tutup"
-          class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-          @click="closeModal"
-        >
+    <header class="ui-modal-header">
+      <div class="flex items-start gap-3">
+        <div aria-hidden="true" class="ui-modal-icon">
           <svg
-            aria-hidden="true"
-            class="h-4.5 w-4.5"
+            class="h-5 w-5"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -183,21 +167,52 @@ async function handleSave(): Promise<void> {
             stroke-linecap="round"
             stroke-linejoin="round"
           >
-            <line x1="18" x2="6" y1="6" y2="18" />
-            <line x1="6" x2="18" y1="6" y2="18" />
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+            <path d="m9 12 2 2 4-4" />
           </svg>
-        </button>
+        </div>
+        <div>
+          <h1 id="user-access-dialog-title" class="text-base font-bold text-slate-900 sm:text-lg">
+            Atur Peran & Pengecualian Akses
+          </h1>
+          <p class="mt-0.5 text-xs text-slate-500">
+            {{ props.user.fullName }} (<span class="font-mono">{{ props.user.loginId }}</span>)
+          </p>
+        </div>
       </div>
 
+      <button
+        type="button"
+        autofocus
+        aria-label="Tutup"
+        title="Tutup"
+        class="ui-modal-close"
+        @click="closeModal"
+      >
+        <svg
+          aria-hidden="true"
+          class="h-4.5 w-4.5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="18" x2="6" y1="6" y2="18" />
+          <line x1="6" x2="18" y1="6" y2="18" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="ui-modal-body space-y-5">
       <div
         v-if="errorMessage"
         role="alert"
-        class="mb-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800"
+        class="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800"
       >
         {{ errorMessage }}
       </div>
-
-      <div class="space-y-5">
         <fieldset>
           <legend class="text-sm font-semibold text-slate-800">Peran Pengguna</legend>
           <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -284,26 +299,24 @@ async function handleSave(): Promise<void> {
             </div>
           </div>
         </div>
-
-        <div class="flex justify-end gap-2 pt-2">
-          <button
-            type="button"
-            class="min-h-10 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
-            @click="closeModal"
-          >
-            Batal
-          </button>
-          <button
-            type="button"
-            :disabled="submitting || loadingOverrides"
-            class="min-h-10 rounded-xl px-4 py-2 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-60"
-            :style="{ backgroundColor: tenant.primaryColor }"
-            @click="handleSave"
-          >
-            {{ submitting ? 'Menyimpan...' : 'Simpan Perubahan' }}
-          </button>
-        </div>
-      </div>
     </div>
+
+    <footer class="ui-modal-footer">
+      <button
+        type="button"
+        class="ui-btn ui-btn-secondary ui-btn-sm"
+        @click="closeModal"
+      >
+        Batal
+      </button>
+      <button
+        type="button"
+        :disabled="submitting || loadingOverrides"
+        class="ui-btn ui-btn-primary ui-btn-sm"
+        @click="handleSave"
+      >
+        {{ submitting ? 'Menyimpan...' : 'Simpan Perubahan' }}
+      </button>
+    </footer>
   </dialog>
 </template>

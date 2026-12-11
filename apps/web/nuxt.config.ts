@@ -41,6 +41,27 @@ export default defineNuxtConfig({
   devServer: {
     port: Number.parseInt(process.env.WEB_PORT || '3000', 10),
   },
+  hooks: {
+    'app:templates'(app) {
+      const clientFetchTemplate = app.templates.find(
+        (template) => template.filename === 'fetch.client.mjs',
+      );
+      if (clientFetchTemplate) {
+        // Delegate #build/fetch exports to globalThis.$fetch so client plugins can wrap all $fetch/useFetch calls.
+        clientFetchTemplate.getContents = () =>
+          [
+            "import { $fetch as _$fetch } from 'ofetch'",
+            "import { baseURL } from '#internal/nuxt/paths'",
+            'const _defaultFetch = _$fetch.create({ baseURL: baseURL() })',
+            'globalThis.$fetch ||= _defaultFetch',
+            'export const $fetch = Object.assign((...args) => globalThis.$fetch(...args), {',
+            '  raw: (...args) => globalThis.$fetch.raw(...args),',
+            '  create: (...args) => globalThis.$fetch.create(...args),',
+            '})',
+          ].join('\n');
+      }
+    },
+  },
   runtimeConfig: {
     apiBaseUrl: process.env.NUXT_API_BASE_URL || 'http://127.0.0.1:3001',
     public: {

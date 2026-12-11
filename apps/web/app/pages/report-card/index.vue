@@ -83,13 +83,7 @@ onMounted(() => {
   <div class="space-y-5">
     <section class="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm">
       <div>
-        <span
-          class="inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold"
-          style="background-color: var(--brand-tint); color: var(--brand-primary)"
-        >
-          Tahap 2B · Penilaian & Raport
-        </span>
-        <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">
           Raport Digital & Peringkat
         </h1>
         <p class="mt-1 text-sm text-slate-600">
@@ -102,22 +96,22 @@ onMounted(() => {
           <label for="rc-sem" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
             Semester
           </label>
-          <select id="rc-sem" v-model="selectedSemesterId" name="semesterId" class="ui-select ui-select-sm mt-1">
+          <UiSelect id="rc-sem" v-model="selectedSemesterId" name="semesterId" size="sm" class="mt-1">
             <option value="" disabled>Pilih semester...</option>
             <option v-for="s in allSemesters" :key="s.id" :value="s.id">
               {{ s.label }}
             </option>
-          </select>
+          </UiSelect>
         </div>
 
         <div class="min-w-44">
           <label for="rc-period" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
             Periode Raport
           </label>
-          <select id="rc-period" v-model="selectedPeriod" name="period" class="ui-select ui-select-sm mt-1">
+          <UiSelect id="rc-period" v-model="selectedPeriod" name="period" size="sm" class="mt-1">
             <option value="mid">Tengah Semester</option>
             <option value="final">Akhir Semester</option>
-          </select>
+          </UiSelect>
         </div>
       </div>
     </section>

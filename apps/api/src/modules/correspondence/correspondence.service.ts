@@ -5,11 +5,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { type Repository } from 'typeorm';
-import type { TenantConfig } from '../../config/tenant.config.js';
 import { AuditService } from '../audit/audit.service.js';
+import { TenantService } from '../tenant/tenant.service.js';
 import {
   computeRetentionUntil,
   removeArchiveFileQuietly,
@@ -34,7 +33,7 @@ function todayIso(): string {
 @Injectable()
 export class CorrespondenceService {
   constructor(
-    private readonly configService: ConfigService,
+    private readonly tenantService: TenantService,
     @InjectRepository(LetterTemplate)
     private readonly templateRepo: Repository<LetterTemplate>,
     @InjectRepository(Letter)
@@ -45,8 +44,7 @@ export class CorrespondenceService {
   ) {}
 
   private getSchoolName(): string {
-    const tenant = this.configService.get<TenantConfig>('tenant');
-    return tenant?.name ?? 'Sekolah';
+    return this.tenantService.getPublicTenant().name || 'Sekolah';
   }
 
   // ---- Templates ----

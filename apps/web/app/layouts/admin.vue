@@ -6,6 +6,7 @@ const route = useRoute();
 const accentColor = computed(() => tenant.value.primaryColor || '#1d4ed8');
 const profilePopoverRef = ref<HTMLElement | null>(null);
 const mobileNavOpen = ref(false);
+const desktopSidebarOpen = ref(true);
 const showPasswordDialog = ref(false);
 const showLogoutDialog = ref(false);
 
@@ -95,8 +96,13 @@ function isNavActive(targetPath: string, targetTab?: string): boolean {
       <!-- Sidebar Panel Admin -->
       <aside
         aria-label="Navigasi Panel Admin"
-        class="fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-slate-200/90 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:z-20 lg:h-[calc(100vh-4px)] lg:translate-x-0"
-        :class="mobileNavOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'"
+        class="fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-slate-200/90 bg-white transition-all duration-200 lg:sticky lg:top-0 lg:z-20 lg:h-[calc(100vh-4px)]"
+        :class="[
+          mobileNavOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full',
+          desktopSidebarOpen
+            ? 'lg:w-64 lg:translate-x-0'
+            : 'lg:pointer-events-none lg:w-0 lg:overflow-hidden lg:border-r-0 lg:opacity-0',
+        ]"
       >
         <div class="flex items-center justify-between gap-2 border-b border-slate-200/80 px-4 py-4">
           <NuxtLink to="/admin" class="flex min-w-0 items-center gap-2.5">
@@ -213,6 +219,22 @@ function isNavActive(targetPath: string, targetTab?: string): boolean {
                 </svg>
                 <span>Identitas Sekolah</span>
               </NuxtLink>
+
+              <NuxtLink
+                to="/admin/users?tab=deletions"
+                class="flex items-center gap-2.5 rounded-xl px-3 py-2 font-medium transition"
+                :class="
+                  isNavActive('/admin/users', 'deletions')
+                    ? 'bg-slate-900 text-white shadow-xs'
+                    : 'text-slate-700 hover:bg-slate-100'
+                "
+              >
+                <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 11l3 3L22 4" />
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                </svg>
+                <span>Persetujuan Hapus</span>
+              </NuxtLink>
             </div>
           </div>
 
@@ -261,6 +283,29 @@ function isNavActive(targetPath: string, targetTab?: string): boolean {
                   <line x1="4" x2="20" y1="6" y2="6" />
                   <line x1="4" x2="20" y1="12" y2="12" />
                   <line x1="4" x2="20" y1="18" y2="18" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                :aria-expanded="desktopSidebarOpen"
+                :aria-label="desktopSidebarOpen ? 'Tutup sidebar' : 'Buka sidebar'"
+                :title="desktopSidebarOpen ? 'Tutup sidebar' : 'Buka sidebar'"
+                class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 lg:inline-flex"
+                @click="desktopSidebarOpen = !desktopSidebarOpen"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="h-4.5 w-4.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect width="18" height="18" x="3" y="3" rx="2" />
+                  <path d="M9 3v18" />
                 </svg>
               </button>
 

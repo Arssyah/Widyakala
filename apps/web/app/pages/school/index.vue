@@ -7,9 +7,9 @@ const { data } = await useFetch<PublicSiteBundle>('/api/v1/public/site', {
   key: 'public-school-site',
 });
 
-useHead(() => ({
-  title: `${data.value?.tenant.name || 'Profil Sekolah'} — PPDB & Informasi Publik`,
-}));
+useHead({
+  title: 'Profil Sekolah, PPDB & Info Lowongan',
+});
 
 const profile = computed(() => data.value?.profile);
 const tenantInfo = computed(() => data.value?.tenant);
@@ -197,14 +197,14 @@ function statusLabel(status: PublicPpdbStatusView['status']): string {
               </div>
               <div>
                 <label class="ui-label">Tanggal Lahir</label>
-                <input v-model="ppdbForm.birthDate" type="date" class="ui-input" required>
+                <UiDatePicker v-model="ppdbForm.birthDate" required />
               </div>
               <div>
                 <label class="ui-label">Jenis Kelamin</label>
-                <select v-model="ppdbForm.gender" class="ui-input">
+                <UiSelect v-model="ppdbForm.gender">
                   <option value="L">Laki-laki</option>
                   <option value="P">Perempuan</option>
-                </select>
+                </UiSelect>
               </div>
               <div>
                 <label class="ui-label">Asal TK / Sekolah (Opsional)</label>
@@ -231,7 +231,7 @@ function statusLabel(status: PublicPpdbStatusView['status']): string {
         </div>
 
         <!-- Cek Status PPDB -->
-        <div class="ui-card space-y-4 p-6">
+        <div class="ui-card self-start space-y-4 p-6">
           <h3 class="text-base font-bold text-slate-900">Cek Status PPDB</h3>
           <p class="text-xs text-slate-500">
             Masukkan kode registrasi (contoh: <code>PPDB-2026-0001</code>).

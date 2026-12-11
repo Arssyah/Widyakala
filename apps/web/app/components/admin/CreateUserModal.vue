@@ -95,24 +95,14 @@ async function handleSubmit(): Promise<void> {
     ref="dialogRef"
     closedby="any"
     aria-labelledby="create-user-dialog-title"
-    class="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-3xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl"
+    class="ui-modal w-[min(34rem,calc(100vw-2rem))]"
     @close="emit('close')"
   >
-    <div class="p-6 sm:p-7">
-      <div class="mb-5 flex items-center justify-between gap-3">
-        <h1 id="create-user-dialog-title" class="text-lg font-bold text-slate-900">
-          Tambah Pengguna Baru
-        </h1>
-        <button
-          type="button"
-          aria-label="Tutup"
-          title="Tutup"
-          class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-          @click="closeModal"
-        >
+    <header class="ui-modal-header">
+      <div class="flex items-start gap-3">
+        <div aria-hidden="true" class="ui-modal-icon">
           <svg
-            aria-hidden="true"
-            class="h-4.5 w-4.5"
+            class="h-5 w-5"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -120,21 +110,55 @@ async function handleSubmit(): Promise<void> {
             stroke-linecap="round"
             stroke-linejoin="round"
           >
-            <line x1="18" x2="6" y1="6" y2="18" />
-            <line x1="6" x2="18" y1="6" y2="18" />
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <line x1="19" x2="19" y1="8" y2="14" />
+            <line x1="22" x2="16" y1="11" y2="11" />
           </svg>
-        </button>
+        </div>
+        <div>
+          <h1 id="create-user-dialog-title" class="text-base font-bold text-slate-900 sm:text-lg">
+            Tambah Pengguna Baru
+          </h1>
+          <p class="mt-0.5 text-xs text-slate-500">
+            Password sementara acak digenerate otomatis saat akun dibuat.
+          </p>
+        </div>
       </div>
 
-      <div
-        v-if="errorMessage"
-        role="alert"
-        class="mb-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800"
+      <button
+        type="button"
+        aria-label="Tutup"
+        title="Tutup"
+        class="ui-modal-close"
+        @click="closeModal"
       >
-        {{ errorMessage }}
-      </div>
+        <svg
+          aria-hidden="true"
+          class="h-4.5 w-4.5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="18" x2="6" y1="6" y2="18" />
+          <line x1="6" x2="18" y1="6" y2="18" />
+        </svg>
+      </button>
+    </header>
 
-      <form class="space-y-4" @submit.prevent="handleSubmit">
+    <form class="flex min-h-0 flex-1 flex-col" @submit.prevent="handleSubmit">
+      <div class="ui-modal-body space-y-4">
+        <div
+          v-if="errorMessage"
+          role="alert"
+          class="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800"
+        >
+          {{ errorMessage }}
+        </div>
+
         <div>
           <label for="new-login-id" class="block text-sm font-semibold text-slate-800">
             ID Login (NIS / NIP)
@@ -150,7 +174,7 @@ async function handleSubmit(): Promise<void> {
             spellcheck="false"
             required
             maxlength="64"
-            class="mt-1.5 min-h-11 w-full rounded-xl border border-slate-400/80 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
+            class="ui-input mt-1.5 font-mono"
           />
         </div>
 
@@ -165,7 +189,7 @@ async function handleSubmit(): Promise<void> {
             type="text"
             required
             maxlength="150"
-            class="mt-1.5 min-h-11 w-full rounded-xl border border-slate-400/80 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
+            class="ui-input mt-1.5"
           />
         </div>
 
@@ -173,11 +197,11 @@ async function handleSubmit(): Promise<void> {
           <label for="new-user-type" class="block text-sm font-semibold text-slate-800">
             Jenis Pengguna
           </label>
-          <select
+          <UiSelect
             id="new-user-type"
             v-model="userType"
             name="userType"
-            class="mt-1.5 min-h-11 w-full rounded-xl border border-slate-400/80 bg-white px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
+            class="mt-1.5"
           >
             <option
               v-for="opt in USER_TYPE_OPTIONS"
@@ -186,7 +210,7 @@ async function handleSubmit(): Promise<void> {
             >
               {{ opt.label }}
             </option>
-          </select>
+          </UiSelect>
         </div>
 
         <fieldset>
@@ -207,15 +231,16 @@ async function handleSubmit(): Promise<void> {
             </label>
           </div>
         </fieldset>
+      </div>
 
-        <p class="text-xs text-slate-500">
-          Password awal akan digenerate acak oleh sistem dan pengguna wajib menggantinya saat login pertama.
+      <footer class="ui-modal-footer justify-between">
+        <p class="text-[11px] text-slate-500">
+          Wajib ganti password saat login pertama.
         </p>
-
-        <div class="flex justify-end gap-2 pt-2">
+        <div class="flex items-center gap-2">
           <button
             type="button"
-            class="min-h-10 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+            class="ui-btn ui-btn-secondary ui-btn-sm"
             @click="closeModal"
           >
             Batal
@@ -223,13 +248,12 @@ async function handleSubmit(): Promise<void> {
           <button
             type="submit"
             :disabled="submitting"
-            class="min-h-10 rounded-xl px-4 py-2 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-60"
-            :style="{ backgroundColor: tenant.primaryColor }"
+            class="ui-btn ui-btn-primary ui-btn-sm"
           >
             {{ submitting ? 'Menyimpan...' : 'Buat Akun' }}
           </button>
         </div>
-      </form>
-    </div>
+      </footer>
+    </form>
   </dialog>
 </template>

@@ -4,16 +4,16 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, type Repository } from 'typeorm';
-import type { TenantConfig } from '../../config/tenant.config.js';
+import { In, Not, type Repository } from 'typeorm';
 import { UserRole } from '../access/entities/user-role.entity.js';
 import { AuditService } from '../audit/audit.service.js';
+import { TenantService } from '../tenant/tenant.service.js';
 import { User } from '../users/entities/user.entity.js';
 import type { CreateClassDto } from './dto/create-class.dto.js';
 import type { CreateSubjectDto } from './dto/create-subject.dto.js';
 import type { UpdateClassDto } from './dto/update-class.dto.js';
+import type { UpdateSubjectDto } from './dto/update-subject.dto.js';
 import type { UpsertClassSubjectDto } from './dto/upsert-class-subject.dto.js';
 import { AcademicYear } from './entities/academic-year.entity.js';
 import { ClassSubject } from './entities/class-subject.entity.js';
@@ -63,12 +63,12 @@ export class AcademicStructureService {
     private readonly userRepo: Repository<User>,
     @InjectRepository(UserRole)
     private readonly userRoleRepo: Repository<UserRole>,
-    private readonly configService: ConfigService,
+    private readonly tenantService: TenantService,
     private readonly auditService: AuditService,
   ) {}
 
   private defaultLevelCode(): string {
-    return this.configService.get<TenantConfig>('tenant')?.levelCode || 'SD';
+    return this.tenantService.getPublicTenant().levelCode || 'SD';
   }
 
   private async ensureTeacherValid(teacherId: string): Promise<User> {
@@ -129,6 +129,50 @@ export class AcademicStructureService {
     await this.auditService.record({
       actorUserId,
       action: 'academic.subject_created',
+      entity: 'subjects',
+      entityId: saved.id,
+      meta: { code, name, levelCode },
+    });
+
+    return saved;
+  }
+
+  async updateSubject(
+    subjectId: string,
+    dto: UpdateSubjectDto,
+    actorUserId: string,
+  ): Promise<Subject> {
+    const subject = await this.subjectRepo.findOneBy({ id: subjectId });
+    if (!subject) {
+      throw new NotFoundException('Mata pelajaran tidak ditemukan');
+    }
+
+    const code = dto.code.trim().toUpperCase();
+    const name = dto.name.trim();
+    const levelCode = (dto.levelCode?.trim() || subject.levelCode).toUpperCase();
+    if (!code || !name) {
+      throw new BadRequestException('Kode dan nama mata pelajaran wajib diisi');
+    }
+
+    const duplicate = await this.subjectRepo.findOneBy({
+      code,
+      levelCode,
+      id: Not(subjectId),
+    });
+    if (duplicate) {
+      throw new ConflictException(
+        `Mata pelajaran "${code}" untuk jenjang ${levelCode} sudah ada`,
+      );
+    }
+
+    subject.code = code;
+    subject.name = name;
+    subject.levelCode = levelCode;
+    const saved = await this.subjectRepo.save(subject);
+
+    await this.auditService.record({
+      actorUserId,
+      action: 'academic.subject_updated',
       entity: 'subjects',
       entityId: saved.id,
       meta: { code, name, levelCode },

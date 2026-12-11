@@ -33,7 +33,9 @@ import {
 import { CreateAcademicYearDto } from './dto/create-academic-year.dto.js';
 import { CreateClassDto } from './dto/create-class.dto.js';
 import { CreateSubjectDto } from './dto/create-subject.dto.js';
+import { UpdateAcademicYearDto } from './dto/update-academic-year.dto.js';
 import { UpdateClassDto } from './dto/update-class.dto.js';
+import { UpdateSubjectDto } from './dto/update-subject.dto.js';
 import { UpsertClassSubjectDto } from './dto/upsert-class-subject.dto.js';
 import type { Subject } from './entities/subject.entity.js';
 
@@ -59,6 +61,17 @@ export class AcademicController {
     @CurrentUser() actor: AuthenticatedUser,
   ): Promise<{ year: AcademicYearView }> {
     const year = await this.yearsService.createAcademicYear(dto, actor.id);
+    return { year };
+  }
+
+  @Patch('years/:id')
+  @RequireRoles('admin')
+  async updateYear(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateAcademicYearDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ): Promise<{ year: AcademicYearView }> {
+    const year = await this.yearsService.updateAcademicYear(id, dto, actor.id);
     return { year };
   }
 
@@ -99,6 +112,17 @@ export class AcademicController {
     @CurrentUser() actor: AuthenticatedUser,
   ): Promise<{ subject: Subject }> {
     const subject = await this.structureService.createSubject(dto, actor.id);
+    return { subject };
+  }
+
+  @Patch('subjects/:id')
+  @RequireRoles('admin')
+  async updateSubject(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateSubjectDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ): Promise<{ subject: Subject }> {
+    const subject = await this.structureService.updateSubject(id, dto, actor.id);
     return { subject };
   }
 

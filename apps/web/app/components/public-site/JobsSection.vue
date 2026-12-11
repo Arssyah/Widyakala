@@ -84,11 +84,11 @@ async function deleteJob(job: JobVacancyItem) {
         </div>
         <div>
           <label class="ui-label">Kategori</label>
-          <select v-model="form.roleType" class="ui-input">
+          <UiSelect v-model="form.roleType">
             <option value="guru">Guru</option>
             <option value="staff">Staff</option>
             <option value="lainnya">Lainnya</option>
-          </select>
+          </UiSelect>
         </div>
         <div>
           <label class="ui-label">Status Kepegawaian</label>
@@ -107,7 +107,7 @@ async function deleteJob(job: JobVacancyItem) {
         </div>
         <div>
           <label class="ui-label">Batas Lamaran (Opsional)</label>
-          <input v-model="form.deadline" type="date" class="ui-input">
+          <UiDatePicker v-model="form.deadline" />
         </div>
         <div>
           <label class="ui-label">Kontak Pengiriman Lamaran</label>

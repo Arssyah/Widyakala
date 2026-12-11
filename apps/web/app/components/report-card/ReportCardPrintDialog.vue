@@ -73,36 +73,69 @@ function printReport(): void {
     ref="dialogRef"
     closedby="any"
     aria-labelledby="rc-print-title"
-    class="m-auto max-h-[92vh] w-[min(48rem,calc(100vw-2rem))] overflow-y-auto rounded-3xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl"
+    class="ui-modal w-[min(48rem,calc(100vw-2rem))]"
     @close="emit('close')"
   >
-    <div class="p-6 sm:p-8">
-      <div class="mb-5 flex items-center justify-between gap-3 print:hidden">
-        <div class="flex items-center gap-2">
-          <h1 id="rc-print-title" class="text-lg font-bold text-slate-900">
-            Pratinjau & Cetak Raport
-          </h1>
-          <span
-            class="rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase"
-            :class="status === 'final' ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'"
+    <header class="ui-modal-header print:hidden">
+      <div class="flex items-start gap-3">
+        <div aria-hidden="true" class="ui-modal-icon">
+          <svg
+            class="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
           >
-            {{ status === 'final' ? 'Final (Snapshot)' : 'Draft' }}
-          </span>
+            <polyline points="6 9 6 2 18 2 18 9" />
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+            <rect width="12" height="8" x="6" y="14" />
+          </svg>
         </div>
-        <div class="flex items-center gap-2">
-          <button type="button" class="ui-btn ui-btn-primary ui-btn-sm" @click="printReport">
-            Cetak Raport
-          </button>
-          <button
-            type="button"
-            autofocus
-            class="ui-btn ui-btn-ghost ui-btn-sm"
-            @click="dialogRef?.close()"
-          >
-            Tutup
-          </button>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 id="rc-print-title" class="text-base font-bold text-slate-900 sm:text-lg">
+              Pratinjau & Cetak Raport
+            </h1>
+            <span
+              class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase"
+              :class="status === 'final' ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'"
+            >
+              {{ status === 'final' ? 'Final (Snapshot)' : 'Draft' }}
+            </span>
+          </div>
+          <p class="mt-0.5 text-xs text-slate-500">
+            Periksa detail nilai, catatan wali kelas, dan tanda tangan sebelum mencetak.
+          </p>
         </div>
       </div>
+
+      <button
+        type="button"
+        autofocus
+        aria-label="Tutup"
+        title="Tutup"
+        class="ui-modal-close"
+        @click="dialogRef?.close()"
+      >
+        <svg
+          aria-hidden="true"
+          class="h-4.5 w-4.5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="18" x2="6" y1="6" y2="18" />
+          <line x1="6" x2="18" y1="6" y2="18" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="ui-modal-body">
 
       <div v-if="loading" class="py-10 text-center text-sm text-slate-500">
         Memuat data raport...
@@ -240,5 +273,22 @@ function printReport(): void {
         </footer>
       </article>
     </div>
+
+    <footer class="ui-modal-footer print:hidden">
+      <button
+        type="button"
+        class="ui-btn ui-btn-secondary ui-btn-sm"
+        @click="dialogRef?.close()"
+      >
+        Tutup
+      </button>
+      <button
+        type="button"
+        class="ui-btn ui-btn-primary ui-btn-sm"
+        @click="printReport"
+      >
+        Cetak Raport
+      </button>
+    </footer>
   </dialog>
 </template>

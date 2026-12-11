@@ -47,5 +47,5 @@
 - [x] Situs Publik & Pengelolaan (`public_site.school_profile`, `ppdb_applications`, `job_vacancies`), API publik (`/api/v1/public/*` tanpa login) & pengelolaan (`/api/v1/public-site/*` ber-RBAC), halaman publik `/school` (profil/visi/misi, formulir PPDB & cek status registrasi, info lowongan guru/staff), dan dasbor pengelolaan `/public-site`
 
 ## Berikutnya
-- [ ] Alur persetujuan Kepala Sekolah & riwayat log data terkait untuk penghapusan akun di produksi (`D-030`)
+- [x] Alur persetujuan Kepala Sekolah & riwayat log data terkait untuk penghapusan akun di produksi (`D-030`, `D-036`)
 - [ ] Latih deploy sekali di VPS sementara sebelum rilis sekolah pertama (`docs/DEPLOY.md`)

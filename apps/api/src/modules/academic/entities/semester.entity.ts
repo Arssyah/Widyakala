@@ -26,6 +26,12 @@ export class Semester {
   @Column({ name: 'name', type: 'text' })
   name!: string;
 
+  @Column({ name: 'starts_on', type: 'date', nullable: true })
+  startsOn!: string | null;
+
+  @Column({ name: 'ends_on', type: 'date', nullable: true })
+  endsOn!: string | null;
+
   @Column({ name: 'is_active', type: 'boolean', default: false })
   isActive!: boolean;
 }

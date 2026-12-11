@@ -89,10 +89,10 @@ async function deleteBook(id: string): Promise<void> {
           </div>
           <div>
             <label for="bk-acq" class="block text-xs font-semibold text-slate-700">Koleksi</label>
-            <select id="bk-acq" v-model="acquisitionType" name="acquisitionType" class="ui-select mt-1">
+            <UiSelect id="bk-acq" v-model="acquisitionType" name="acquisitionType" class="mt-1">
               <option value="baru">Buku Baru</option>
               <option value="lama">Buku Lama</option>
-            </select>
+            </UiSelect>
           </div>
         </div>
 

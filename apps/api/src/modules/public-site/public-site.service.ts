@@ -3,11 +3,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { type Repository } from 'typeorm';
-import type { TenantConfig } from '../../config/tenant.config.js';
 import { AuditService } from '../audit/audit.service.js';
+import { TenantService } from '../tenant/tenant.service.js';
 import type {
   CreateJobVacancyDto,
   ReviewPpdbDto,
@@ -30,7 +29,7 @@ export interface PublicPpdbStatusView {
 @Injectable()
 export class PublicSiteService {
   constructor(
-    private readonly configService: ConfigService,
+    private readonly tenantService: TenantService,
     @InjectRepository(SchoolProfile)
     private readonly profileRepo: Repository<SchoolProfile>,
     @InjectRepository(PpdbApplication)
@@ -72,7 +71,7 @@ export class PublicSiteService {
     profile: SchoolProfile;
     openJobs: JobVacancy[];
   }> {
-    const tenant = this.configService.get<TenantConfig>('tenant');
+    const tenant = this.tenantService.getPublicTenant();
     const profile = await this.getOrCreateProfile();
     const openJobs = await this.jobRepo.find({
       where: { isOpen: true },
@@ -81,10 +80,10 @@ export class PublicSiteService {
 
     return {
       tenant: {
-        name: tenant?.name ?? 'Sekolah',
-        levelCode: tenant?.levelCode ?? 'SD',
-        primaryColor: tenant?.primaryColor ?? '#1d4ed8',
-        logoUrl: tenant?.logoFilePath ? '/api/v1/tenant/logo' : null,
+        name: tenant.name,
+        levelCode: tenant.levelCode,
+        primaryColor: tenant.primaryColor,
+        logoUrl: tenant.logoUrl,
       },
       profile,
       openJobs,

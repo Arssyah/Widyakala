@@ -112,28 +112,62 @@ async function removeStudent(studentId: string): Promise<void> {
     ref="dialogRef"
     closedby="any"
     aria-labelledby="class-roster-dialog-title"
-    class="m-auto max-h-[90vh] w-[min(38rem,calc(100vw-2rem))] overflow-y-auto rounded-3xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl"
+    class="ui-modal w-[min(38rem,calc(100vw-2rem))]"
     @close="emit('close')"
   >
-    <div class="p-6 sm:p-7">
-      <div class="mb-4 flex items-start justify-between gap-3">
+    <header class="ui-modal-header">
+      <div class="flex items-start gap-3">
+        <div aria-hidden="true" class="ui-modal-icon">
+          <svg
+            class="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </div>
         <div>
-          <h1 id="class-roster-dialog-title" class="text-lg font-bold text-slate-900">
+          <h1 id="class-roster-dialog-title" class="text-base font-bold text-slate-900 sm:text-lg">
             Anggota Kelas {{ props.schoolClass.name }}
           </h1>
-          <p class="text-xs text-slate-500">
+          <p class="mt-0.5 text-xs text-slate-500">
             Tahun ajaran {{ props.schoolClass.academicYearName }} · {{ roster.length }} murid aktif
           </p>
         </div>
-        <button
-          type="button"
-          autofocus
-          class="ui-btn ui-btn-ghost ui-btn-sm"
-          @click="dialogRef?.close()"
-        >
-          Tutup
-        </button>
       </div>
+
+      <button
+        type="button"
+        autofocus
+        aria-label="Tutup"
+        title="Tutup"
+        class="ui-modal-close"
+        @click="dialogRef?.close()"
+      >
+        <svg
+          aria-hidden="true"
+          class="h-4.5 w-4.5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="18" x2="6" y1="6" y2="18" />
+          <line x1="6" x2="18" y1="6" y2="18" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="ui-modal-body">
 
       <div
         v-if="errorMessage"
@@ -152,18 +186,19 @@ async function removeStudent(studentId: string): Promise<void> {
           <label for="roster-stu" class="block text-xs font-semibold text-slate-700">
             Masukkan / Pindahkan Murid
           </label>
-          <select
+          <UiSelect
             id="roster-stu"
             v-model="selectedStudentId"
             name="studentId"
+            size="sm"
             required
-            class="ui-select ui-select-sm mt-1"
+            class="mt-1"
           >
             <option value="" disabled>Pilih murid...</option>
             <option v-for="s in availableStudents" :key="s.id" :value="s.id">
               {{ s.fullName }} ({{ s.loginId }}){{ s.currentClassName ? ` — saat ini ${s.currentClassName}` : '' }}
             </option>
-          </select>
+          </UiSelect>
         </div>
         <div class="flex items-end sm:col-span-3">
           <button
@@ -213,5 +248,18 @@ async function removeStudent(studentId: string): Promise<void> {
         </div>
       </div>
     </div>
+
+    <footer class="ui-modal-footer justify-between">
+      <p class="tabular-nums text-xs text-slate-500">
+        Total: <strong class="text-slate-800">{{ roster.length }}</strong> murid aktif
+      </p>
+      <button
+        type="button"
+        class="ui-btn ui-btn-secondary ui-btn-sm"
+        @click="dialogRef?.close()"
+      >
+        Tutup
+      </button>
+    </footer>
   </dialog>
 </template>

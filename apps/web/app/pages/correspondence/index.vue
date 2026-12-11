@@ -10,9 +10,9 @@ const router = useRouter();
 const { user } = useAuth();
 const { tenant } = useTenant();
 
-useHead(() => ({
-  title: `Persuratan & Arsip — ${tenant.value?.name || 'Sekolah'}`,
-}));
+useHead({
+  title: 'Persuratan & Arsip',
+});
 
 type TabId = 'letters' | 'templates' | 'archives';
 
@@ -73,9 +73,6 @@ async function refreshAll() {
   <div class="space-y-6">
     <div class="flex flex-wrap items-end justify-between gap-4 print:hidden">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">
-          Tata Usaha
-        </p>
         <h1 class="text-2xl font-bold tracking-tight text-slate-900">
           Persuratan & Arsip 10 Tahun
         </h1>

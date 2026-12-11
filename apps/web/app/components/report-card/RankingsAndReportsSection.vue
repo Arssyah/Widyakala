@@ -117,12 +117,12 @@ async function finalizeClass(): Promise<void> {
           <label for="rep-cls" class="block text-xs font-semibold text-slate-700">
             Pilih Kelas
           </label>
-          <select id="rep-cls" v-model="selectedClassId" name="reportClassId" class="ui-select mt-1">
+          <UiSelect id="rep-cls" v-model="selectedClassId" name="reportClassId" class="mt-1">
             <option value="" disabled>Pilih kelas...</option>
             <option v-for="c in props.classes" :key="c.id" :value="c.id">
               {{ c.name }} ({{ c.academicYearName }})
             </option>
-          </select>
+          </UiSelect>
         </div>
 
         <button

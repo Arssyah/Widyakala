@@ -6,10 +6,12 @@ export default defineNuxtRouteMiddleware(async (to) => {
     return;
   }
 
-  const { user, loaded, fetchMe } = useAuth();
+  const { user, loaded, fetchMe, verifySessionIfStale } = useAuth();
 
   if (!loaded.value) {
     await fetchMe();
+  } else if (import.meta.client && user.value && to.path !== '/login') {
+    await verifySessionIfStale(5000);
   }
 
   const current = user.value;

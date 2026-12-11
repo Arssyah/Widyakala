@@ -81,27 +81,27 @@ async function returnBook(id: string): Promise<void> {
       <form class="mt-4 space-y-3.5" @submit.prevent="borrowBook">
         <div>
           <label for="ln-book" class="block text-xs font-semibold text-slate-700">Buku</label>
-          <select id="ln-book" v-model="bookId" name="loanBookId" required class="ui-select mt-1">
+          <UiSelect id="ln-book" v-model="bookId" name="loanBookId" required class="mt-1">
             <option value="" disabled>Pilih buku tersedia...</option>
             <option v-for="b in availableBooks" :key="b.id" :value="b.id">
               {{ b.code }} — {{ b.title }} (sisa {{ b.availableCopies }})
             </option>
-          </select>
+          </UiSelect>
         </div>
 
         <div>
           <label for="ln-stu" class="block text-xs font-semibold text-slate-700">Peminjam (Murid)</label>
-          <select id="ln-stu" v-model="borrowerUserId" name="borrowerUserId" required class="ui-select mt-1">
+          <UiSelect id="ln-stu" v-model="borrowerUserId" name="borrowerUserId" required class="mt-1">
             <option value="" disabled>Pilih murid...</option>
             <option v-for="s in props.students" :key="s.id" :value="s.id">
               {{ s.fullName }} ({{ s.loginId }})
             </option>
-          </select>
+          </UiSelect>
         </div>
 
         <div>
           <label for="ln-due" class="block text-xs font-semibold text-slate-700">Jatuh Tempo</label>
-          <input id="ln-due" v-model="dueOn" type="date" required class="ui-input mt-1 text-xs" />
+          <UiDatePicker id="ln-due" v-model="dueOn" required class="mt-1" />
         </div>
 
         <button

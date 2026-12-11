@@ -262,6 +262,23 @@ dan tandai entri lama sebagai "digantikan oleh D-xxx".
   3. Halaman publik berada di `/school` (layout publik tanpa login), sementara dasbor pengelolaannya berada di `/public-site`.
 - **Alasan**: Memenuhi lingkup Tahap 6 (`SPEC.md` 5.4) dengan pemisahan tegas antara akses publik dan pengelolaan internal serta tanpa hardcode informasi sekolah di kode.
 
+## D-036 (2026-12-10): Alur Persetujuan Kepala Sekolah untuk Penghapusan Akun (`core.user_deletion_requests`)
+- **Keputusan**: Menambah tabel `core.user_deletion_requests` lewat migration `CreateUserDeletionRequests1765369200000` untuk mengimplementasikan rencana produksi `D-030`.
+  1. Admin mengajukan permohonan hapus akun (`POST /api/v1/user-deletion-requests`) dengan alasan wajib; sistem otomatis melampirkan snapshot `related_data_summary` (jumlah data kelas, wali, absensi, surat izin, nilai, raport, mapel ajar).
+  2. Kepala Sekolah (`kepala_sekolah`) meninjau ringkasan data terkait dan memutuskan `approved` atau `rejected` (`POST /api/v1/user-deletion-requests/:id/decide`); bila disetujui, sistem mengeksekusi penghapusan permanen beserta pembersihan file fisik surat izin dan mencatat jejak di `core.audit_logs`, sementara riwayat permohonan tetap tersimpan (`target_user_id ON DELETE SET NULL`).
+- **Alasan**: Memastikan penghapusan akun pada operasional produksi memiliki kontrol dua pihak (*four-eyes principle*) dan jejak audit yang tidak hilang meski akun target telah dihapus.
+
+## D-037 (2026-12-11): Dukungan Multi-Jenjang Dinamis (`levelCode`)
+- **Keputusan**:
+  1. `PATCH /api/v1/tenant` kini menerima `levelCode` (opsional, maks. 16 karakter alfanumerik/tanda hubung) dan menyimpannya ke `tenant.json` serta state `TenantService` secara langsung tanpa restart server.
+  2. `TenantModule` dijadikan `@Global()` dan diekspor agar `AcademicStructureService`, `CorrespondenceService`, dan `PublicSiteService` selalu membaca nama & jenjang sekolah terkini dari `TenantService`.
+  3. Antarmuka admin (**Identitas Sekolah**) menyediakan pilihan jenjang standar (`PAUD`, `TK`, `RA`, `SD`, `MI`, `SMP`, `MTs`, `SMA`, `MA`, `SMK`, `SLB`, `PKBM`) maupun kode jenjang kustom, serta menyesuaikan bawaan tingkat kelas & KKM secara otomatis.
+- **Alasan**: Memungkinkan aplikasi dipakai oleh semua jenjang pendidikan dan diganti sewaktu-waktu lewat pengaturan identitas sekolah tanpa mengubah kode.
+
+## D-038 (2026-12-11): Rentang tanggal per semester & aktivasi otomatis
+- **Keputusan**: Menambah kolom `starts_on` dan `ends_on` (nullable `date`, dengan check `starts_on < ends_on`) pada `academic.semesters` lewat migration `AddDatesToAcademicSemesters1765372800000`, serta endpoint `PATCH /api/v1/academic/years/:id` untuk mengedit tahun ajaran dan jadwal semester Ganjil/Genap. Ketika tanggal hari ini (zona waktu `Asia/Jakarta`) berada dalam rentang `starts_on..ends_on` suatu semester, sistem otomatis mengaktifkan semester dan tahun ajaran tersebut.
+- **Alasan**: Menghindari pergantian semester yang terlewat secara manual saat memasuki periode baru, sambil tetap menjaga kompatibilitas data semester lama yang belum memiliki tanggal.
+
 ## Keputusan tertunda
 - Kebijakan retensi backup.
 - Kurikulum SD dan komponen nilai raport (pemilik belum punya contoh raport).

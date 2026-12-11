@@ -66,28 +66,60 @@ function printCard(): void {
     ref="dialogRef"
     closedby="any"
     aria-labelledby="guardian-card-title"
-    class="m-auto max-h-[90vh] w-[min(32rem,calc(100vw-2rem))] overflow-y-auto rounded-3xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl"
+    class="ui-modal w-[min(34rem,calc(100vw-2rem))]"
     @close="emit('close')"
   >
-    <div class="p-6 sm:p-7">
-      <div class="mb-4 flex items-start justify-between gap-3 print:hidden">
+    <header class="ui-modal-header print:hidden">
+      <div class="flex items-start gap-3">
+        <div aria-hidden="true" class="ui-modal-icon">
+          <svg
+            class="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect width="20" height="14" x="2" y="5" rx="2" />
+            <line x1="2" x2="22" y1="10" y2="10" />
+          </svg>
+        </div>
         <div>
-          <h1 id="guardian-card-title" class="text-lg font-bold text-slate-900">
+          <h1 id="guardian-card-title" class="text-base font-bold text-slate-900 sm:text-lg">
             Kartu Akun Wali Murid
           </h1>
-          <p class="text-xs text-slate-500">
+          <p class="mt-0.5 text-xs text-slate-500">
             Password sementara hanya ditampilkan sekali ini. Cetak atau salin sekarang.
           </p>
         </div>
-        <button
-          type="button"
-          autofocus
-          class="ui-btn ui-btn-ghost ui-btn-sm"
-          @click="dialogRef?.close()"
-        >
-          Tutup
-        </button>
       </div>
+
+      <button
+        type="button"
+        autofocus
+        aria-label="Tutup"
+        title="Tutup"
+        class="ui-modal-close"
+        @click="dialogRef?.close()"
+      >
+        <svg
+          aria-hidden="true"
+          class="h-4.5 w-4.5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="18" x2="6" y1="6" y2="18" />
+          <line x1="6" x2="18" y1="6" y2="18" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="ui-modal-body">
 
       <article
         class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-5"
@@ -146,23 +178,23 @@ function printCard(): void {
           Demi keamanan, sistem mewajibkan Anda mengganti password ini saat login pertama kali.
         </p>
       </article>
-
-      <div class="mt-5 flex flex-wrap justify-end gap-2 print:hidden">
-        <button
-          type="button"
-          class="ui-btn ui-btn-secondary ui-btn-sm"
-          @click="copyCredentials"
-        >
-          {{ copied ? 'Tersalin!' : 'Salin Kredensial' }}
-        </button>
-        <button
-          type="button"
-          class="ui-btn ui-btn-primary ui-btn-sm"
-          @click="printCard"
-        >
-          Cetak Kartu
-        </button>
-      </div>
     </div>
+
+    <footer class="ui-modal-footer print:hidden">
+      <button
+        type="button"
+        class="ui-btn ui-btn-secondary ui-btn-sm"
+        @click="copyCredentials"
+      >
+        {{ copied ? 'Tersalin!' : 'Salin Kredensial' }}
+      </button>
+      <button
+        type="button"
+        class="ui-btn ui-btn-primary ui-btn-sm"
+        @click="printCard"
+      >
+        Cetak Kartu
+      </button>
+    </footer>
   </dialog>
 </template>

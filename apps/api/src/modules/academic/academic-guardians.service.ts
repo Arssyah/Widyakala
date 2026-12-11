@@ -16,6 +16,7 @@ import { User } from '../users/entities/user.entity.js';
 import { generateTemporaryPassword } from './academic-people.service.js';
 import type { CreateGuardianDto } from './dto/create-guardian.dto.js';
 import type { LinkStudentGuardianDto } from './dto/link-student-guardian.dto.js';
+import type { UpdateGuardianDto } from './dto/update-guardian.dto.js';
 import { Guardian } from './entities/guardian.entity.js';
 import { StudentGuardian } from './entities/student-guardian.entity.js';
 import { Student } from './entities/student.entity.js';
@@ -200,6 +201,54 @@ export class AcademicGuardiansService {
       },
       temporaryPassword,
     };
+  }
+
+  async updateGuardian(
+    guardianId: string,
+    dto: UpdateGuardianDto,
+    actorUserId: string,
+  ): Promise<GuardianDirectoryItem> {
+    const existing = await this.userRepo.findOneBy({ id: guardianId, userType: 'guardian' });
+    if (!existing) {
+      throw new NotFoundException('Wali murid tidak ditemukan');
+    }
+
+    const fullName = dto.fullName.trim();
+    if (!fullName) {
+      throw new BadRequestException('Nama lengkap wali wajib diisi');
+    }
+    const isActive = dto.isActive ?? existing.isActive;
+    const phone = dto.phone === undefined ? undefined : dto.phone?.trim() || null;
+
+    await this.dataSource.transaction(async (manager) => {
+      await manager.update(User, { id: guardianId }, { fullName, isActive });
+      const profile = await manager.findOneBy(Guardian, { userId: guardianId });
+      if (profile) {
+        if (phone !== undefined) {
+          await manager.update(Guardian, { userId: guardianId }, { phone });
+        }
+      } else {
+        await manager.save(
+          Guardian,
+          manager.create(Guardian, { userId: guardianId, phone: phone ?? null }),
+        );
+      }
+    });
+
+    await this.auditService.record({
+      actorUserId,
+      action: 'academic.guardian_updated',
+      entity: 'guardians',
+      entityId: guardianId,
+      meta: { fullName, isActive },
+    });
+
+    const list = await this.listGuardians();
+    const updated = list.find((g) => g.id === guardianId);
+    if (!updated) {
+      throw new NotFoundException('Wali murid tidak ditemukan');
+    }
+    return updated;
   }
 
   async linkStudentGuardian(

@@ -2,6 +2,7 @@
 import type { AcademicYearItem, SubjectItem } from '~/types/academic';
 import type { ReportPeriod, SubjectKkmItem } from '~/types/report-card';
 import { extractApiErrorMessage } from '~/types/auth';
+import { resolveSchoolLevelMeta } from '~/utils/school-levels';
 
 const props = defineProps<{
   years: AcademicYearItem[];
@@ -12,11 +13,14 @@ const props = defineProps<{
   canEditKkm: boolean;
 }>();
 
+const { tenant } = useTenant();
+const levelMeta = computed(() => resolveSchoolLevelMeta(tenant.value.levelCode));
+
 const selectedYearId = ref(
   props.years.find((y) => y.isActive)?.id ?? props.years[0]?.id ?? '',
 );
 const subjectId = ref(props.subjects[0]?.id ?? '');
-const gradeNumber = ref(1);
+const gradeNumber = ref(levelMeta.value.defaultGrade);
 const kkmValue = ref(75);
 const items = ref<SubjectKkmItem[]>([]);
 const isLocked = ref(false);
@@ -155,22 +159,22 @@ async function toggleLock(): Promise<void> {
             <label for="kkm-year" class="block text-xs font-semibold text-slate-700">
               Tahun Ajaran
             </label>
-            <select id="kkm-year" v-model="selectedYearId" name="yearId" class="ui-select mt-1">
+            <UiSelect id="kkm-year" v-model="selectedYearId" name="yearId" class="mt-1">
               <option v-for="y in props.years" :key="y.id" :value="y.id">
                 {{ y.name }} {{ y.isActive ? '(Aktif)' : '' }}
               </option>
-            </select>
+            </UiSelect>
           </div>
 
           <div>
             <label for="kkm-subj" class="block text-xs font-semibold text-slate-700">
               Mata Pelajaran Master
             </label>
-            <select id="kkm-subj" v-model="subjectId" name="subjectId" class="ui-select mt-1">
+            <UiSelect id="kkm-subj" v-model="subjectId" name="subjectId" class="mt-1">
               <option v-for="s in props.subjects" :key="s.id" :value="s.id">
                 {{ s.code }} — {{ s.name }}
               </option>
-            </select>
+            </UiSelect>
           </div>
 
           <div class="grid grid-cols-2 gap-3">

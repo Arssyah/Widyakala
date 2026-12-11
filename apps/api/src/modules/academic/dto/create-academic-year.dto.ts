@@ -6,11 +6,17 @@ export class CreateAcademicYearDto {
   @MaxLength(32)
   name!: string;
 
-  @IsDateString({}, { message: 'Tanggal mulai tidak valid' })
-  startsOn!: string;
+  @IsDateString({}, { message: 'Tanggal mulai Semester Ganjil tidak valid' })
+  ganjilStartsOn!: string;
 
-  @IsDateString({}, { message: 'Tanggal selesai tidak valid' })
-  endsOn!: string;
+  @IsDateString({}, { message: 'Tanggal selesai Semester Ganjil tidak valid' })
+  ganjilEndsOn!: string;
+
+  @IsDateString({}, { message: 'Tanggal mulai Semester Genap tidak valid' })
+  genapStartsOn!: string;
+
+  @IsDateString({}, { message: 'Tanggal selesai Semester Genap tidak valid' })
+  genapEndsOn!: string;
 
   @IsOptional()
   @IsBoolean()

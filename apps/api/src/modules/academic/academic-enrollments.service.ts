@@ -1,7 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, IsNull, type Repository } from 'typeorm';
+import { DataSource, In, IsNull, type Repository } from 'typeorm';
 import { AuditService } from '../audit/audit.service.js';
+import type { BulkEnrollClassStudentsDto } from './dto/bulk-enroll-class-students.dto.js';
 import type { EnrollClassStudentDto } from './dto/enroll-class-student.dto.js';
 import { ClassStudent } from './entities/class-student.entity.js';
 import { SchoolClass } from './entities/school-class.entity.js';
@@ -127,6 +128,79 @@ export class AcademicEnrollmentsService {
       gender: student.gender,
       joinedOn: saved.joinedOn,
     };
+  }
+
+  async bulkEnrollStudents(
+    classId: string,
+    dto: BulkEnrollClassStudentsDto,
+    actorUserId: string,
+  ): Promise<{ enrolledCount: number }> {
+    const uniqueIds = [...new Set(dto.studentIds)];
+    const [targetClass, students] = await Promise.all([
+      this.classRepo.findOneBy({ id: classId }),
+      this.studentRepo.findBy({ userId: In(uniqueIds) }),
+    ]);
+
+    if (!targetClass) {
+      throw new NotFoundException('Kelas tidak ditemukan');
+    }
+    if (students.length !== uniqueIds.length) {
+      throw new NotFoundException('Sebagian murid yang dipilih tidak ditemukan');
+    }
+
+    const today = dto.joinedOn ?? new Date().toISOString().slice(0, 10);
+
+    const enrolledCount = await this.dataSource.transaction(async (manager) => {
+      const sameYearClasses = await manager.findBy(SchoolClass, {
+        academicYearId: targetClass.academicYearId,
+      });
+      const sameYearIds = sameYearClasses.map((c) => c.id);
+
+      let count = 0;
+      for (const studentId of uniqueIds) {
+        const existingInTarget = await manager.findOneBy(ClassStudent, {
+          classId: targetClass.id,
+          studentId,
+          leftOn: IsNull(),
+        });
+        if (existingInTarget) {
+          continue;
+        }
+
+        if (sameYearIds.length > 0) {
+          await manager
+            .createQueryBuilder()
+            .update(ClassStudent)
+            .set({ leftOn: today })
+            .where('student_id = :studentId', { studentId })
+            .andWhere('left_on IS NULL')
+            .andWhere('class_id IN (:...sameYearIds)', { sameYearIds })
+            .execute();
+        }
+
+        await manager.save(
+          ClassStudent,
+          manager.create(ClassStudent, {
+            classId: targetClass.id,
+            studentId,
+            joinedOn: today,
+            leftOn: null,
+          }),
+        );
+        count += 1;
+      }
+      return count;
+    });
+
+    await this.auditService.record({
+      actorUserId,
+      action: 'academic.class_students_bulk_enrolled',
+      entity: 'class_students',
+      entityId: targetClass.id,
+      meta: { classId: targetClass.id, studentIds: uniqueIds, enrolledCount },
+    });
+
+    return { enrolledCount };
   }
 
   async removeStudentFromClass(

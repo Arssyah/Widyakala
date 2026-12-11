@@ -14,8 +14,11 @@ const { user: currentUser, fetchMe } = useAuth();
 const toast = useToast();
 
 const route = useRoute();
-const activeTab = ref<'users' | 'roles' | 'school'>(
-  route.query.tab === 'roles' || route.query.tab === 'school' || route.query.tab === 'users'
+const activeTab = ref<'users' | 'roles' | 'school' | 'deletions'>(
+  route.query.tab === 'roles' ||
+    route.query.tab === 'school' ||
+    route.query.tab === 'deletions' ||
+    route.query.tab === 'users'
     ? route.query.tab
     : 'users',
 );
@@ -23,7 +26,12 @@ const activeTab = ref<'users' | 'roles' | 'school'>(
 watch(
   () => route.query.tab,
   (next) => {
-    if (next === 'users' || next === 'roles' || next === 'school') {
+    if (
+      next === 'users' ||
+      next === 'roles' ||
+      next === 'school' ||
+      next === 'deletions'
+    ) {
       activeTab.value = next;
     }
   },
@@ -301,16 +309,17 @@ async function handleUserDeleted(deleted: UserSummary): Promise<void> {
             class="ui-input min-h-9 w-full text-xs sm:w-72"
           />
           <label for="status-filter" class="sr-only">Filter status</label>
-          <select
+          <UiSelect
             id="status-filter"
             v-model="statusFilter"
             name="statusFilter"
-            class="ui-select ui-select-sm w-full! sm:w-44!"
+            size="sm"
+            class="w-full sm:w-44"
           >
             <option value="all">Semua Status</option>
             <option value="active">Aktif</option>
             <option value="inactive">Nonaktif</option>
-          </select>
+          </UiSelect>
         </search>
 
         <div
@@ -520,44 +529,14 @@ async function handleUserDeleted(deleted: UserSummary): Promise<void> {
 
       <AdminSchoolIdentitySection v-else-if="activeTab === 'school'" />
 
-      <div
+      <AdminDeletionRequestsSection v-else-if="activeTab === 'deletions'" />
+
+      <AdminRoleAccessMatrixSection
         v-else
-        tabindex="0"
-        role="region"
-        aria-label="Matriks akses peran"
-        class="overflow-auto rounded-2xl border border-slate-200 bg-white shadow-sm"
-      >
-        <table class="min-w-full border-separate border-spacing-0 text-left text-sm">
-          <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
-            <tr>
-              <th class="border-b border-slate-200 px-4 py-3.5">Peran</th>
-              <th v-for="app in apps" :key="app.id" class="border-b border-slate-200 px-3 py-3.5 text-center">
-                <div>{{ app.name }}</div>
-                <div class="text-[10px] font-normal text-slate-400">
-                  {{ app.isEnabled ? 'aktif' : 'belum aktif' }}
-                </div>
-              </th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-200">
-            <tr v-for="role in roles" :key="role.id" class="hover:bg-slate-50/70">
-              <td class="px-4 py-3.5 font-semibold text-slate-900">
-                {{ role.name }}
-                <span class="block font-mono text-xs font-normal text-slate-400">{{ role.code }}</span>
-              </td>
-              <td v-for="app in apps" :key="app.id" class="px-3 py-3.5 text-center">
-                <input
-                  type="checkbox"
-                  :checked="role.appIds.includes(app.id)"
-                  :aria-label="`Izinkan ${role.name} membuka ${app.name}`"
-                  class="h-4 w-4 rounded border-slate-400"
-                  @change="toggleRoleApp(role, app.id)"
-                />
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+        :roles="roles"
+        :apps="apps"
+        @toggle="toggleRoleApp"
+      />
     </template>
 
     <AdminCreateUserModal
@@ -588,6 +567,13 @@ async function handleUserDeleted(deleted: UserSummary): Promise<void> {
       :user="deletingUser"
       @close="deletingUser = null"
       @deleted="handleUserDeleted"
+      @requested="
+        (u) => {
+          deletingUser = null;
+          toast.success(`Permohonan hapus akun ${u.fullName} dikirim ke Kepala Sekolah.`);
+          activeTab = 'deletions';
+        }
+      "
     />
   </div>
 </template>

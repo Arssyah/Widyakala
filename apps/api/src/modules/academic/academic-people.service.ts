@@ -14,6 +14,8 @@ import { AuditService } from '../audit/audit.service.js';
 import { User } from '../users/entities/user.entity.js';
 import type { CreateStudentDto } from './dto/create-student.dto.js';
 import type { CreateTeacherDto } from './dto/create-teacher.dto.js';
+import type { UpdateStudentDto } from './dto/update-student.dto.js';
+import type { UpdateTeacherDto } from './dto/update-teacher.dto.js';
 import { ClassStudent } from './entities/class-student.entity.js';
 import { SchoolClass } from './entities/school-class.entity.js';
 import { StudentGuardian } from './entities/student-guardian.entity.js';
@@ -234,6 +236,80 @@ export class AcademicPeopleService {
     };
   }
 
+  async updateStudent(
+    studentId: string,
+    dto: UpdateStudentDto,
+    actorUserId: string,
+  ): Promise<StudentDirectoryItem> {
+    const existing = await this.userRepo.findOneBy({ id: studentId, userType: 'student' });
+    if (!existing) {
+      throw new NotFoundException('Murid tidak ditemukan');
+    }
+
+    const loginId = dto.loginId.trim().toUpperCase();
+    const fullName = dto.fullName.trim();
+    if (!loginId || !fullName) {
+      throw new BadRequestException('NIS dan nama lengkap wajib diisi');
+    }
+
+    const duplicate = await this.userRepo
+      .createQueryBuilder('u')
+      .where('LOWER(u.login_id) = LOWER(:loginId)', { loginId })
+      .andWhere('u.id != :id', { id: studentId })
+      .getOne();
+    if (duplicate) {
+      throw new ConflictException(`NIS "${loginId}" sudah terdaftar`);
+    }
+
+    const isActive = dto.isActive ?? existing.isActive;
+    const birthDate = dto.birthDate === undefined ? undefined : dto.birthDate || null;
+    const gender = dto.gender === undefined ? undefined : dto.gender || null;
+
+    await this.dataSource.transaction(async (manager) => {
+      await manager.update(
+        User,
+        { id: studentId },
+        { loginId, fullName, isActive },
+      );
+
+      const profile = await manager.findOneBy(Student, { userId: studentId });
+      if (profile) {
+        await manager.update(
+          Student,
+          { userId: studentId },
+          {
+            ...(birthDate !== undefined ? { birthDate } : {}),
+            ...(gender !== undefined ? { gender } : {}),
+          },
+        );
+      } else {
+        await manager.save(
+          Student,
+          manager.create(Student, {
+            userId: studentId,
+            birthDate: birthDate ?? null,
+            gender: gender ?? null,
+          }),
+        );
+      }
+    });
+
+    await this.auditService.record({
+      actorUserId,
+      action: 'academic.student_updated',
+      entity: 'students',
+      entityId: studentId,
+      meta: { loginId, fullName, isActive },
+    });
+
+    const list = await this.listStudents();
+    const updated = list.find((s) => s.id === studentId);
+    if (!updated) {
+      throw new NotFoundException('Murid tidak ditemukan');
+    }
+    return updated;
+  }
+
   async listTeachersDirectory(): Promise<TeacherDirectoryItem[]> {
     const [teacherProfiles, teacherUsers, classes] = await Promise.all([
       this.teacherRepo.find({ relations: { user: true } }),
@@ -341,6 +417,58 @@ export class AcademicPeopleService {
         homeroomClassCount: 0,
       },
       temporaryPassword,
+    };
+  }
+
+  async updateTeacher(
+    teacherId: string,
+    dto: UpdateTeacherDto,
+    actorUserId: string,
+  ): Promise<TeacherDirectoryItem> {
+    const existing = await this.userRepo.findOneBy({ id: teacherId, userType: 'teacher' });
+    if (!existing) {
+      throw new NotFoundException('Guru tidak ditemukan');
+    }
+
+    const loginId = dto.loginId.trim().toUpperCase();
+    const fullName = dto.fullName.trim();
+    if (!loginId || !fullName) {
+      throw new BadRequestException('NIP / ID guru dan nama lengkap wajib diisi');
+    }
+
+    const duplicate = await this.userRepo
+      .createQueryBuilder('u')
+      .where('LOWER(u.login_id) = LOWER(:loginId)', { loginId })
+      .andWhere('u.id != :id', { id: teacherId })
+      .getOne();
+    if (duplicate) {
+      throw new ConflictException(`ID guru "${loginId}" sudah terdaftar`);
+    }
+
+    const isActive = dto.isActive ?? existing.isActive;
+    await this.userRepo.update(
+      { id: teacherId },
+      { loginId, fullName, isActive },
+    );
+
+    await this.auditService.record({
+      actorUserId,
+      action: 'academic.teacher_updated',
+      entity: 'teachers',
+      entityId: teacherId,
+      meta: { loginId, fullName, isActive },
+    });
+
+    const homeroomClassCount = await this.classRepo.countBy({
+      homeroomTeacherId: teacherId,
+    });
+
+    return {
+      id: teacherId,
+      loginId,
+      fullName,
+      isActive,
+      homeroomClassCount,
     };
   }
 }

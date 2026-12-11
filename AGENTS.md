@@ -78,6 +78,7 @@ Semua perintah dijalankan dari root repo (setelah menyalin `.env.example` ke `.e
 - Data murid adalah data pribadi anak: kumpulkan hanya data yang diperlukan, jangan mencatat
   password/token di log.
 - Fitur baru tidak boleh merusak `infra/scripts/new-tenant.sh`.
+- **Konsistensi desain UI:** selalu gunakan komponen dan kelas desain yang sudah ditetapkan di `apps/web/app/assets/css/main.css` dan `apps/web/app/components/` — khususnya `<UiDatePicker>` untuk semua input tanggal (jangan pakai `<input type="date">` bawaan browser), serta `.ui-input`, `.ui-select`, `.ui-btn`, `.ui-modal`, dan `.ui-tabs`.
 - Jangan menghapus atau mengubah hal di luar permintaan.
 - Jangan menjalankan perintah destruktif (hapus data, drop database, force push) tanpa konfirmasi
   eksplisit dari pemilik proyek.
